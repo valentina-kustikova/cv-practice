@@ -1,0 +1,12 @@
+Источник: исходный набор задания, тестовая часть.
+Файл в компактной копии: data\test\NNSUDataset\01_NizhnyNovgorodKremlin\2025-11-23 13-06-02.JPG.jpg
+Класс: 01_NizhnyNovgorodKremlin
+Фотография скопирована без дополнительного изменения. Выбрана для демонстрации правильного ответа.
+
+Дополнительный пример: input/staircase.jpg
+Источник: data/test/ExtDataset/02_ChkalovStaircase/018a-copy.jpg.jpg
+Класс: 02_ChkalovStaircase. Выбран для демонстрации правильного ответа ResNet18.
+
+Дополнительный пример: input/state_bank.jpg
+Источник: data/test/ExtDataset/07_StateBank/0Tb3VwSz2PvZV91.jpg.jpg
+Класс: 07_StateBank. Проверенный правильный ответ ResNet18.
