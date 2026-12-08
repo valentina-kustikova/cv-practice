@@ -64,10 +64,9 @@ def cli_argument_parser():
 
 def extractor_tag(name, layer):
     """Имя экстрактора для модели и кэша с учетом нестандартного слоя."""
-    resolved = FeatureExtractor.resolve_layer(name, layer)
-    if resolved == FeatureExtractor.resolve_layer(name):
+    if layer is None:
         return name
-    return f"{name}__{resolved}"
+    return f"{name}__{layer}"
 
 
 def default_model_path(args):
@@ -163,12 +162,11 @@ def run_train(args):
     logger.info("Тренировочная выборка: %d изображений, %d классов",
                 len(paths), len(loader.class_names))
 
-    layer = FeatureExtractor.resolve_layer(args.extractor, args.layer)
     descriptor_list = load_or_extract_descriptors(args, args.extractor, "trainval",
-                                                  paths, args.device, layer=layer)
+                                                  paths, args.device, layer=args.layer)
 
     model = BagOfWords(args.extractor, loader.class_names, args.vocab_size,
-                       max_descriptors=args.max_descriptors, layer=layer)
+                       max_descriptors=args.max_descriptors, layer=args.layer)
 
     logger.info("Построение словаря (K-средних, K = %d)", args.vocab_size)
     start_time = time.time()
@@ -196,11 +194,10 @@ def load_trained_model(args):
         raise FileNotFoundError(f"Файл модели не найден: {model_path}. "
                                 f"Сначала обучите модель в режиме train")
     model = BagOfWords.load_model(model_path)
-    layer = FeatureExtractor.resolve_layer(model.extractor_name, model.layer)
-    if args.layer is not None and args.layer != layer:
-        raise ValueError(f"Слой {args.layer!r} не совпадает со слоем модели {layer!r}")
+    if args.layer is not None and args.layer != model.layer:
+        raise ValueError(f"Слой {args.layer!r} не совпадает со слоем модели {model.layer!r}")
     logger.info("Загружена модель %s (экстрактор %s, слой %s, K = %d)",
-                model_path, model.extractor_name, layer or "—", model.vocab_size)
+                model_path, model.extractor_name, model.layer or "—", model.vocab_size)
     return model, model_path
 
 

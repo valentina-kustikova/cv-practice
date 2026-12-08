@@ -1,6 +1,5 @@
 
 from abc import ABC, abstractmethod
-import re
 
 import cv2
 import numpy as np
@@ -24,17 +23,6 @@ class FeatureExtractor(ABC):
         return ["sift", "orb", "alexnet", "resnet101"]
 
     @staticmethod
-    def resolve_layer(name, layer=None):
-        defaults = {"alexnet": "features.11", "resnet101": "layer3"}
-        if layer is None:
-            return defaults.get(name)
-        if name not in defaults:
-            raise ValueError("Выбор слоя доступен только для AlexNet и ResNet-101")
-        if not re.fullmatch(r"[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*", layer):
-            raise ValueError(f"Недопустимое имя слоя: {layer}")
-        return layer
-
-    @staticmethod
     def create(name, device="cpu", layer=None):
         """
             name: sift, orb, alexnet или resnet101.
@@ -42,7 +30,8 @@ class FeatureExtractor(ABC):
             layer: имя слоя или узла карты признаков для CNN.
         """
         name = name.lower()
-        layer = FeatureExtractor.resolve_layer(name, layer)
+        if name in ("sift", "orb") and layer is not None:
+            raise ValueError("Выбор слоя доступен только для AlexNet и ResNet-101")
         if name == "sift":
             return SiftExtractor()
         if name == "orb":
@@ -124,13 +113,17 @@ class OrbExtractor(ClassicalExtractor):
 class CnnExtractorBase(FeatureExtractor):
     IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
     IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+    default_layer = None
 
     def __init__(self, device="cpu", input_size=224, *, layer=None):
         if device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA недоступна, используйте --device cpu")
         self.device = torch.device(device)
         self.input_size = input_size
-        self.layer = FeatureExtractor.resolve_layer(self.name, layer)
+        resolved_layer = self.default_layer if layer is None else layer
+        if not resolved_layer:
+            raise ValueError(f"Недопустимое имя слоя: {resolved_layer}")
+        self.layer = resolved_layer
         backbone = self.build_model().eval()
         self.model = create_feature_extractor(backbone, return_nodes={self.layer: "features"})
         self.model.to(self.device)
@@ -177,6 +170,7 @@ class CnnExtractorBase(FeatureExtractor):
 
 class AlexNetExtractor(CnnExtractorBase):
     name = "alexnet"
+    default_layer = "features.11"
 
     def build_model(self):
         weights = torchvision.models.AlexNet_Weights.IMAGENET1K_V1
@@ -185,6 +179,7 @@ class AlexNetExtractor(CnnExtractorBase):
 
 class ResNet101Extractor(CnnExtractorBase):
     name = "resnet101"
+    default_layer = "layer3"
 
     def build_model(self):
         weights = torchvision.models.ResNet101_Weights.IMAGENET1K_V2
