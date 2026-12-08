@@ -101,7 +101,7 @@ def cli_argument_parser():
     common.add_argument("--feature", required=True, choices=["sift", "orb", "resnet18", "alexnet"], help="Метод извлечения признаков")
     common.add_argument("--device", default="cpu", choices=["cpu", "cuda"], help="Устройство для нейросетей (cpu или cuda)")
     common.add_argument("--nfeatures", default=500, type=int, help="Максимальное количество ключевых точек (для методов машинного обучения)")
-    common.add_argument("--model-path", required=True, help="Путь для сохранения/загрузки модели")
+    common.add_argument("--model-path", required=True, help="Путь к файлу модели для сохранения/загрузки модели и ее использования")
 
     # train
     parser_train = subparsers.add_parser("train", parents=[common], help="Обучение модели")
@@ -118,7 +118,7 @@ def cli_argument_parser():
     # predict
     parser_predict = subparsers.add_parser("predict", parents=[common], help="Предсказание для одного изображения")
     parser_predict.add_argument("--image-path", required=True, help="Путь к изображению")
-    parser_predict.add_argument("--out-dir", default=".", help="Папка для сохранения графиков (по умолчанию текущая)")
+    parser_predict.add_argument("--out-dir", default=".", help="Папка для сохранения результата предсказания (картинки, вердикта и гистограммы). По умолчанию текущая.")
     parser_predict.set_defaults(func=run_predict)
 
     return parser
