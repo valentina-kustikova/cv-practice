@@ -26,7 +26,7 @@ def cli_argument_parser() -> argparse.Namespace:
     parser.add_argument("--grain", type=float, default=8.0,
                         help="Сила зерна (film, >=0)")
     parser.add_argument("--seed", type=int, default=None,
-                        help="Seed ГПСЧ (film, для воспроизводимости)")
+                        help="Seed ГПСЧ (film, для воспроизводимого случайного шума)")
 
     parser.add_argument("--a_ratio", type=float, default=0.45,
                         help="Горизонтальная полуось (matte, 0..0.5)")
