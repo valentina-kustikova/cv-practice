@@ -12,10 +12,10 @@ def cli_argument_parser():
     
     parser.add_argument("--width", type=int, help="Ширина для фильтра resize")
     parser.add_argument("--height", type=int, help="Высота для фильтра resize")
-    parser.add_argument("--alpha", type=float, default=0.6, help="Коэффициент прозрачности для fade (0..1)")
+    parser.add_argument("--alpha", type=float, default=0.6, help="Доля исходного изображения для fade (0..1)")
     parser.add_argument("--radius", type=float, default=0.85, help="Радиус овальной маски для matte")
-    parser.add_argument("--noise-ratio", type=float, default=0.01, dest="noise_ratio", help="Доля шумовых пикселей для фильтра scratches")
-    parser.add_argument("--num-lines", type=int, default=6, dest="num_lines", help="Количество царапин для фильтра scratches")
+    parser.add_argument("--noise-ratio", type=float, default=0.02, dest="noise_ratio", help="Доля шумовых пикселей для фильтра scratches")
+    parser.add_argument("--num-lines", type=int, default=20, dest="num_lines", help="Количество царапин для фильтра scratches")
     return parser.parse_args()
 
 
@@ -24,7 +24,7 @@ def read_image(image_path):
         raise FileNotFoundError(f"Файл не найден: {image_path}")
     image = cv2.imread(image_path)
     if image is None:
-        raise ValueError(f"Ошибка чтении файла: {image_path}")
+        raise ValueError(f"Ошибка чтения файла: {image_path}")
     return image
 
 

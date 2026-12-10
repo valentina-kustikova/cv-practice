@@ -67,8 +67,8 @@ class ImageFilter(ABC):
             radius = float(kwargs.get("radius", 0.85))
             return MatteFilter(radius=radius)
         elif filter_type == "scratches":
-            noise_ratio = float(kwargs.get("noise_ratio", 0.01))
-            num_lines = int(kwargs.get("num_lines", 6))
+            noise_ratio = float(kwargs.get("noise_ratio", 0.02))
+            num_lines = int(kwargs.get("num_lines", 20))
             return ScratchesNoiseFilter(noise_ratio, num_lines)
         elif filter_type == "neon":
             return NeonFilter()
@@ -110,7 +110,7 @@ class BGR2GrayScale(ImageFilter):
 
 # Антиквариат: сепия + виньетка
 class AntiqueFilter(ImageFilter):
-    def __init__(self, vignette: float = 0.75, center_gain: float = 0.5):
+    def __init__(self, vignette: float = 0.75, center_gain: float = 0.3):
         self.vignette = float(np.clip(vignette, 0.0, 0.9))
         self.center_gain = float(np.clip(center_gain, 0.0, 0.5))
 
@@ -143,7 +143,7 @@ class FadeFilter(ImageFilter):
 
 # ИК-плёнка V = 2G - R - B, IR = 128 + k*V
 class FilmFilter(ImageFilter):
-    def __init__(self, gain: float = 4.0):
+    def __init__(self, gain: float = 2.5):
         self.gain = float(gain)
 
     def apply_filter(self, image):
@@ -186,8 +186,9 @@ class MatteFilter(ImageFilter):
         result = image.astype(np.float32) * (1.0 - mask) + 255.0 * mask
         return np.clip(result, 0, 255).astype(np.uint8)
 
+# Царапины и шум
 class ScratchesNoiseFilter(ImageFilter):
-    def __init__(self, noise_ratio: float = 0.01, num_lines: int = 6):
+    def __init__(self, noise_ratio: float = 0.02, num_lines: int = 20):
         self.noise_ratio = float(noise_ratio)
         self.num_lines = int(num_lines)
 
@@ -200,10 +201,11 @@ class ScratchesNoiseFilter(ImageFilter):
         if num_noise > 0:
             ys = np.random.randint(0, h, num_noise)
             xs = np.random.randint(0, w, num_noise)
-            tone = np.random.randint(120, 226, num_noise).astype(np.float32)
+            tone = np.random.randint(100, 236, num_noise).astype(np.float32)
             if res.ndim == 3:
                 tone = tone[:, None]
             res[ys, xs] = res[ys, xs] * 0.5 + tone * 0.5
+
         max_len = max(1, int(min(h, w) * 0.6))
         for _ in range(max(0, self.num_lines)):
             x0 = np.random.randint(0, w)
@@ -228,8 +230,8 @@ class ScratchesNoiseFilter(ImageFilter):
                 continue
 
             # Полупрозрачное смешивание I' = (1-a)*I + a*tone
-            tone = np.float32(np.random.randint(170, 221))
-            alpha = np.float32(np.random.uniform(0.25, 0.5))
+            tone = np.float32(np.random.randint(160, 231))
+            alpha = np.float32(np.random.uniform(0.3, 0.6))
             res[ys, xs] = res[ys, xs] * (1.0 - alpha) + tone * alpha
 
         return np.clip(res, 0, 255).astype(np.uint8)
@@ -242,30 +244,26 @@ class NeonFilter(ImageFilter):
 
     def apply_filter(self, image):
         base = _to_bgr(image).astype(np.float32)
-        b = base[:, :, 0]
-        g = base[:, :, 1]
-        r = base[:, :, 2]
+        b, g, r = base[:, :, 0], base[:, :, 1], base[:, :, 2]
         gray = 0.114 * b + 0.587 * g + 0.299 * r
 
-        #ядро собеля
         kernel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32)
         kernel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float32)
 
         gx = _convolve2d(gray, kernel_x)
         gy = _convolve2d(gray, kernel_y)
-        # |grad| = sqrt(Gx^2 + Gy^2)
         magnitude = np.sqrt(gx ** 2 + gy ** 2)
-        edges = (np.clip(magnitude / 4.0, 0, 255) / 255.0) ** 0.8
+        threshold = 80.0
+        strong = np.maximum(magnitude - threshold, 0.0)
+        max_val = max(float(np.max(strong)), 1e-6)
+        edges = strong / max_val
 
         box = np.full((3, 3), 1.0 / 9.0, dtype=np.float32)
         edges_glow = _convolve2d(edges, box)
-        glow_map = np.clip(edges + 0.7 * edges_glow, 0.0, 1.0)
+        glow_map = np.clip(edges + 0.75 * edges_glow, 0.0, 1.0)
 
-        
-        neon_bgr = np.array([1.0, 0.8, 0.2], dtype=np.float32)
-        glow = glow_map[:, :, None] * neon_bgr * (255.0 * self.gain)
+        neon_bgr = np.array([1.0, 0.2, 0.8], dtype=np.float32)
+        glow = glow_map[:, :, None] * neon_bgr * 255.0
 
-        
-        #свечение на исходное изображение
-        result = base * 0.15 + glow
+        result = base * 0.2 + glow
         return np.clip(result, 0, 255).astype(np.uint8)
