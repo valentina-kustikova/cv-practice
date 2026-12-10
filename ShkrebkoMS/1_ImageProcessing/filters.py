@@ -39,11 +39,31 @@ def thicken(channel):
     return result
 
 
+def box_blur_axis0(a, radius):
+    # Усреднение по окну из (2r+1) строк через накопленные суммы
+    k = 2 * radius + 1
+    p = np.pad(a, ((radius, radius), (0, 0)), mode="edge")
+    c = np.cumsum(p, axis=0, dtype=np.float64)
+    c = np.concatenate([np.zeros((1, a.shape[1])), c])
+    return ((c[k:] - c[:-k]) / k).astype(np.float32)
+
+
+def blur(channel, radius):
+    # Размытие с произвольным радиусом: окно (2r+1) раздельно по строкам и столбцам,
+    # 3 прохода дают сглаживание, близкое к гауссову
+    if radius == 0:
+        return channel
+    for _ in range(3):
+        channel = box_blur_axis0(channel, radius)
+        channel = box_blur_axis0(channel.T, radius).T
+    return channel
+
+
 class ImageFilter(ABC):
     # Базовый класс для всех фильтров
 
     @staticmethod
-    def get_filter(name, param=None, softness=None, radius=None):
+    def get_filter(name, param=None, softness=None, radius=None, threshold=None):
         # Создаёт фильтр по его имени
         if name == "gray":
             return GrayScale()
@@ -60,7 +80,7 @@ class ImageFilter(ABC):
         if name == "old_photo":
             return OldPhoto(param)
         if name == "neon":
-            return Neon(param, radius)
+            return Neon(param, radius, threshold)
 
         raise ValueError(f"Неизвестный фильтр: {name}")
 
@@ -279,26 +299,33 @@ class OldPhoto(ImageFilter):
 
 
 class Neon(ImageFilter):
-    # Фиолетовое неоновое свечение контуров
+    # Неоновое свечение контуров
 
-    def __init__(self, param=None, radius=None):
+    # цвет свечения в порядке OpenCV: B, G, R (фиолетовый)
+    COLOR = np.array([255, 80, 225], dtype=np.float32)
+
+    def __init__(self, param=None, radius=None, threshold=None):
         if param is None:
-            param = 1.0
+            param = 2.0
         if radius is None:
-            radius = 2
-        if not (0 < param <= 3):
-            raise ValueError("Сила свечения должна быть в диапазоне (0, 3]")
-        if not (0 <= radius <= 6):
-            raise ValueError("Радиус обводки должен быть в диапазоне [0, 6]")
-        self.strength = param
+            radius = 4
+        if threshold is None:
+            threshold = 25
+        if not (0 < param <= 10):
+            raise ValueError("Сила свечения должна быть в диапазоне (0, 10]")
+        if radius != int(radius) or not (0 <= radius <= 50):
+            raise ValueError("Радиус должен быть целым числом от 0 до 50")
+        if not (0 <= threshold <= 255):
+            raise ValueError("Порог должен быть в диапазоне [0, 255]")
+        self.glow = param
         self.radius = int(radius)
+        self.threshold = threshold
 
     def apply_filter(self, image):
         img = image.astype(np.float32)
 
-        # яркость и сглаживание
+        # яркость
         gray = GrayScale().apply_filter(image).astype(np.float32)
-        gray = box_blur(gray)
 
         # оператор Собеля
         p = np.pad(gray, 1, mode="edge")
@@ -307,29 +334,18 @@ class Neon(ImageFilter):
         gy = (p[2:, :-2] + 2 * p[2:, 1:-1] + p[2:, 2:]) - \
              (p[:-2, :-2] + 2 * p[:-2, 1:-1] + p[:-2, 2:])
 
-        # сила границы от 0 до 1
-        edges = np.sqrt(gx ** 2 + gy ** 2) / 2 / 255
-        edges = np.clip(edges, 0, 1)
+        # сила границы в шкале 0..255 (максимум Собеля 4 * 255)
+        magnitude = np.sqrt(gx ** 2 + gy ** 2) / 4
 
-        # утолщаем контур: каждый проход делает линию толще на 1 пиксель с каждой стороны
-        for _ in range(self.radius):
-            edges = thicken(edges)
+        # порог: слабые границы (текстура, шум) отбрасываем
+        edges = np.clip(magnitude / 255, 0, 1)
+        edges[magnitude <= self.threshold] = 0
 
-        # два слоя свечения: узкий и широкий
-        soft_glow = edges
-        for _ in range(3):
-            soft_glow = box_blur(soft_glow)
+        # линия контура + свечение вокруг неё (размытая карта границ)
+        light = 10.0 * edges + self.glow * blur(edges, self.radius)
+        light = np.clip(light, 0, 1)
 
-        wide_glow = soft_glow
-        for _ in range(5):
-            wide_glow = box_blur(wide_glow)
-
-        # итоговая яркость свечения
-        light = self.strength * (edges * 70 + soft_glow * 130 + wide_glow * 180)
-
-        # фиолетовый: добавляем синий и красный каналы
-        result = img.copy()
-        result[:, :, 0] += light
-        result[:, :, 2] += light * 0.8
+        # добавляем цвет свечения к изображению
+        result = img + light[:, :, None] * self.COLOR[None, None, :]
 
         return np.clip(result, 0, 255).astype(np.uint8)

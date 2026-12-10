@@ -21,7 +21,9 @@ def cli_argument_parser():
     parser.add_argument("-s", "--softness", type=float, default=None,
                         help="мягкость края маски (для matte)")
     parser.add_argument("-r", "--radius", type=float, default=None,
-                        help="толщина неоновой обводки в пикселях (для neon)")
+                        help="радиус свечения в пикселях, целое от 0 до 50 (для neon)")
+    parser.add_argument("-t", "--threshold", type=float, default=None,
+                        help="порог силы границ от 0 до 255 (для neon)")
 
     return parser.parse_args()
 
@@ -45,7 +47,7 @@ def main():
         sys.exit(1)
 
     try:
-        image_filter = ImageFilter.get_filter(args.filter, args.param, args.softness, args.radius)
+        image_filter = ImageFilter.get_filter(args.filter, args.param, args.softness, args.radius, args.threshold)
     except ValueError as error:
         print("Ошибка:", error)
         sys.exit(1)
