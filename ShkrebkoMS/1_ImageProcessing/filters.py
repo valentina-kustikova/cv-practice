@@ -28,17 +28,6 @@ def box_blur(channel):
             p[2:, :-2] + p[2:, 1:-1] + p[2:, 2:]) / 9
 
 
-def thicken(channel):
-    # Утолщение линий на 1 пиксель: каждый пиксель берёт максимум из окна 3x3
-    p = np.pad(channel, 1, mode="edge")
-    height, width = channel.shape
-    result = channel.copy()
-    for dy in range(3):
-        for dx in range(3):
-            result = np.maximum(result, p[dy:dy + height, dx:dx + width])
-    return result
-
-
 def box_blur_axis0(a, radius):
     # Усреднение по окну из (2r+1) строк через накопленные суммы
     k = 2 * radius + 1
@@ -49,8 +38,7 @@ def box_blur_axis0(a, radius):
 
 
 def blur(channel, radius):
-    # Размытие с произвольным радиусом: окно (2r+1) раздельно по строкам и столбцам,
-    # 3 прохода дают сглаживание, близкое к гауссову
+    # Размытие раздельно по строкам и столбцам,
     if radius == 0:
         return channel
     for _ in range(3):
@@ -301,7 +289,7 @@ class OldPhoto(ImageFilter):
 class Neon(ImageFilter):
     # Неоновое свечение контуров
 
-    # цвет свечения в порядке OpenCV: B, G, R (фиолетовый)
+    # цвет свечения
     COLOR = np.array([255, 80, 225], dtype=np.float32)
 
     def __init__(self, param=None, radius=None, threshold=None):
@@ -334,14 +322,14 @@ class Neon(ImageFilter):
         gy = (p[2:, :-2] + 2 * p[2:, 1:-1] + p[2:, 2:]) - \
              (p[:-2, :-2] + 2 * p[:-2, 1:-1] + p[:-2, 2:])
 
-        # сила границы в шкале 0..255 (максимум Собеля 4 * 255)
+        # сила границы в шкале 0..255
         magnitude = np.sqrt(gx ** 2 + gy ** 2) / 4
 
-        # порог: слабые границы (текстура, шум) отбрасываем
+        # порог: слабые границы отбрасываем
         edges = np.clip(magnitude / 255, 0, 1)
         edges[magnitude <= self.threshold] = 0
 
-        # линия контура + свечение вокруг неё (размытая карта границ)
+        # линия контура + свечение вокруг неё
         light = 10.0 * edges + self.glow * blur(edges, self.radius)
         light = np.clip(light, 0, 1)
 
