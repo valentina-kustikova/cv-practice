@@ -12,6 +12,7 @@ class ImageFilter(ABC):
     @staticmethod
     def get_filter(filter_type: str, **kwargs) -> 'ImageFilter':
         """Фабричный метод для создания экземпляров фильтров."""
+        # Избегаем циклического импорта
         from .processing_filters import (
             ResizeFilter,
             GrayScaleFilter,
@@ -19,10 +20,11 @@ class ImageFilter(ABC):
             FadeColorFilter,
             InfraredFilmFilter,
             MatteFilter,
-            OldPhotoNoiseFilter,
+            OldPhoto,
             NeonFilter,
         )
 
+        # Имя команды → класс
         mapping = {
             'resize': ResizeFilter,
             'gray': GrayScaleFilter,
@@ -30,11 +32,14 @@ class ImageFilter(ABC):
             'fade': FadeColorFilter,
             'infrared': InfraredFilmFilter,
             'matte': MatteFilter,
-            'old_photo': OldPhotoNoiseFilter,
+            'oldphoto': OldPhoto,
+            'old_photo': OldPhoto,
             'neon': NeonFilter,
         }
 
+        # Поиск без учёта регистра
         filter_cls = mapping.get(filter_type.lower())
         if filter_cls is None:
             raise ValueError(f"Неизвестный тип фильтра: {filter_type}")
+        # Создаём объект с параметрами
         return filter_cls(**kwargs)

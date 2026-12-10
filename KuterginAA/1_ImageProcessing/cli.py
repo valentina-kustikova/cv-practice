@@ -32,6 +32,7 @@ def cli_argument_parser() -> argparse.Namespace:
             "fade",
             "infrared",
             "matte",
+            "OldPhoto",
             "old_photo",
             "neon",
         ],
@@ -60,14 +61,43 @@ def cli_argument_parser() -> argparse.Namespace:
     parser.add_argument(
         "--noise",
         type=float,
-        default=0.02,
-        help="Уровень шума (old_photo)",
+        default=0.06,
+        help="Интенсивность зерна (OldPhoto)",
     )
     parser.add_argument(
         "--scratches",
         type=int,
+        default=15,
+        help="Количество царапин (OldPhoto)",
+    )
+    parser.add_argument(
+        "--dust",
+        type=int,
+        default=300,
+        help="Количество пятен пыли (OldPhoto)",
+    )
+    parser.add_argument(
+        "--sepia",
+        type=float,
+        default=0.8,
+        help="Интенсивность сепии (OldPhoto)",
+    )
+    parser.add_argument(
+        "--vignette",
+        type=float,
+        default=0.5,
+        help="Интенсивность затемнения по краям (OldPhoto)",
+    )
+    parser.add_argument(
+        "--folds",
+        type=int,
         default=5,
-        help="Количество царапин (old_photo)",
+        help="Количество групп складок (OldPhoto)",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="Начальное значение генератора случайных чисел (OldPhoto)",
     )
 
     return parser.parse_args()

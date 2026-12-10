@@ -6,7 +6,7 @@ from .processing_filters import (
     FadeColorFilter,
     InfraredFilmFilter,
     MatteFilter,
-    OldPhotoNoiseFilter,
+    OldPhoto,
     NeonFilter,
 )
 
@@ -18,6 +18,6 @@ __all__ = [
     "FadeColorFilter",
     "InfraredFilmFilter",
     "MatteFilter",
-    "OldPhotoNoiseFilter",
+    "OldPhoto",
     "NeonFilter",
 ]

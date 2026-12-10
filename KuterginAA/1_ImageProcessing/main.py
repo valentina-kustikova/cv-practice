@@ -26,6 +26,7 @@ def main():
     try:
         image = read_image(args.input)
 
+        # Параметры выбранного фильтра
         filter_kwargs = {}
         if args.filter == "resize":
             filter_kwargs = {
@@ -34,13 +35,20 @@ def main():
             }
         elif args.filter == "fade":
             filter_kwargs = {"factor": args.factor}
-        elif args.filter == "old_photo":
+        elif args.filter in ("OldPhoto", "old_photo"):
             filter_kwargs = {
                 "noise_amount": args.noise,
                 "scratch_count": args.scratches,
+                "dust_count": args.dust,
+                "sepia": args.sepia,
+                "vignette": args.vignette,
+                "fold_count": args.folds,
+                "seed": args.seed,
             }
 
+        # Передаём имя и параметры
         image_filter = ImageFilter.get_filter(args.filter, **filter_kwargs)
+        # Общий вызов для всех фильтров
         result_image = image_filter.apply_filter(image)
 
         output_dir = os.path.dirname(args.output)

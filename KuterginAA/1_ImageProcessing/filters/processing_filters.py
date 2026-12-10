@@ -1,3 +1,5 @@
+import math
+
 import cv2
 import numpy as np
 from .base import ImageFilter
@@ -21,6 +23,7 @@ class ResizeFilter(ImageFilter):
             .round()
             .astype(int)
         )
+        # Сетка строк и столбцов
         return image[np.ix_(row_indices, col_indices)]
 
 
@@ -34,18 +37,19 @@ class GrayScaleFilter(ImageFilter):
 
 
 class AntiqueFilter(ImageFilter):
+    SEPIA_MATRIX = np.array(
+        [[0.131, 0.543, 0.272], [0.168, 0.686, 0.349], [0.189, 0.769, 0.393]]
+    )
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
-        sepia_matrix = np.array(
-            [[0.131, 0.543, 0.272], [0.168, 0.686, 0.349], [0.189, 0.769, 0.393]]
-        )
-        sepia_img = np.dot(image.astype(np.float32), sepia_matrix.T)
+        sepia_img = np.dot(image.astype(np.float32), self.SEPIA_MATRIX.T)
 
         h, w = image.shape[:2]
         y_grid, x_grid = np.ogrid[:h, :w]
         cy, cx = h / 2, w / 2
         max_dist = np.sqrt(cx**2 + cy**2)
         dist = np.sqrt((x_grid - cx) ** 2 + (y_grid - cy) ** 2)
+        # Затемнение к краям
         vignette_mask = 1 - 0.5 * (dist / max_dist) ** 2
 
         out = sepia_img * vignette_mask[:, :, np.newaxis]
@@ -85,6 +89,7 @@ class MatteFilter(ImageFilter):
         ry, rx = h / 2.0, w / 2.0
 
         y, x = np.ogrid[:h, :w]
+        # Расстояние в долях полуосей
         ellipse_equation = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
 
         out = image.copy()
@@ -92,36 +97,162 @@ class MatteFilter(ImageFilter):
         return out
 
 
-class OldPhotoNoiseFilter(ImageFilter):
-
-    def __init__(self, noise_amount: float = 0.02, scratch_count: int = 5):
+class OldPhoto(ImageFilter):
+    def __init__(
+        self,
+        noise_amount: float = 0.06,
+        scratch_count: int = 15,
+        *,
+        dust_count: int = 300,
+        sepia: float = 0.8,
+        vignette: float = 0.5,
+        fold_count: int = 5,
+        seed=None,
+    ):
         self.noise_amount = float(noise_amount)
         self.scratch_count = int(scratch_count)
+        self.dust_count = int(dust_count)
+        self.sepia = float(sepia)
+        self.vignette = float(vignette)
+        self.fold_count = int(fold_count)
+        self.rng = np.random.default_rng(seed)
+
+    def _scratch_mask(self, h: int, w: int) -> np.ndarray:
+        mask = np.zeros((h, w), dtype=np.float32)
+        for _ in range(self.scratch_count):
+            # Длина относительно кадра
+            length = max(2.0, min(h, w) * self.rng.uniform(0.09, 0.18))
+            steps = max(4, int(np.ceil(length / 0.5)))
+            # Накопление поворотов
+            angles = self.rng.uniform(0, 2 * math.pi) + np.cumsum(
+                self.rng.normal(0, 0.18, steps)
+            )
+            x = self.rng.uniform(0, w) + np.cumsum(0.5 * np.cos(angles))
+            y = self.rng.uniform(0, h) + np.cumsum(0.5 * np.sin(angles))
+            x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+            dx, dy = x - x0, y - y0
+            # Плавные концы царапины
+            opacity = self.rng.uniform(0.2, 0.45) * np.sqrt(
+                np.sin(np.linspace(0, math.pi, steps))
+            )
+
+            # Дробные координаты распределяют яркость между соседними пикселями.
+            for ox, oy, weight in (
+                (0, 0, (1 - dx) * (1 - dy)),
+                (1, 0, dx * (1 - dy)),
+                (0, 1, (1 - dx) * dy),
+                (1, 1, dx * dy),
+            ):
+                xi, yi = x0 + ox, y0 + oy
+                valid = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+                # Максимум в пересечениях
+                np.maximum.at(mask, (yi[valid], xi[valid]), (opacity * weight)[valid])
+        return mask
+
+    def _dust_mask(self, h: int, w: int) -> np.ndarray:
+        mask = np.zeros((h, w), dtype=np.float32)
+        for _ in range(self.dust_count):
+            cy, cx = self.rng.integers(h), self.rng.integers(w)
+            radius = self.rng.uniform(0.5, 2.5)
+            reach = math.ceil(radius)
+            top, bottom = max(0, cy - reach), min(h, cy + reach + 1)
+            left, right = max(0, cx - reach), min(w, cx + reach + 1)
+            y, x = np.ogrid[top - cy : bottom - cy, left - cx : right - cx]
+            patch = mask[top:bottom, left:right]
+            patch[x**2 + y**2 <= radius**2] = self.rng.uniform(0.4, 1.0)
+        return mask
+
+    def _paper_height(self, height: int, width: int) -> np.ndarray:
+        scale = min(height, width)
+        relief = np.zeros((height, width), dtype=np.float32)
+        radius = int(np.ceil(0.75 * scale))
+
+        for _ in range(self.fold_count):
+            cx = self.rng.integers(width)
+            cy = self.rng.integers(height)
+            left, right = max(0, cx - radius), min(width, cx + radius + 1)
+            top, bottom = max(0, cy - radius), min(height, cy + radius + 1)
+            y, x = np.ogrid[top - cy : bottom - cy, left - cx : right - cx]
+            x, y = x.astype(np.float32), y.astype(np.float32)
+            patch = relief[top:bottom, left:right]
+
+            polarity = int(self.rng.choice([-1, 1]))
+            mound = np.maximum(1 - (x**2 + y**2) / (0.5 * scale) ** 2, 0)
+            patch += polarity * 0.035 * scale * mound**3
+
+            # Вокруг каждого залома сходятся сгибы разной длины и кривизны.
+            rotation = self.rng.uniform(0, 2 * math.pi)
+            for direction in (0, 2 * math.pi / 3, 4 * math.pi / 3):
+                angle = rotation + direction + self.rng.uniform(-0.5, 0.5)
+                length = scale * self.rng.uniform(0.20, 0.58)
+                fold_width = max(1.0, scale * self.rng.uniform(0.019, 0.042))
+                bend = self.rng.uniform(-0.28, 0.28)
+                depth = polarity * fold_width * self.rng.uniform(0.75, 1.25)
+
+                cos_angle, sin_angle = math.cos(angle), math.sin(angle)
+                # Проекция вдоль сгиба
+                along = x * cos_angle + y * sin_angle
+                progress = np.clip(along / length, 0, 1)
+                # Поперечный отступ с изгибом
+                across = -x * sin_angle + y * cos_angle - bend * length * progress**2
+                behind_center = np.maximum(-along, 0) / fold_width
+                # Затухание вдоль сгиба
+                taper = (1 - progress**2) ** 2 * np.exp(-behind_center**2)
+                distance = across / (fold_width * (1 - 0.55 * progress))
+                profile = np.exp(0.18 - np.hypot(distance, 0.18))
+                patch += depth * taper * profile
+
+        return relief
+
+    def _apply_paper_folds(self, out: np.ndarray) -> np.ndarray:
+        h, w = out.shape[:2]
+        relief = self._paper_height(h, w)
+        if max(h, w) < 32767:  # Ограничение размеров в cv2.remap.
+            # Дробные координаты выборки
+            x = np.arange(w, dtype=np.float32) + 0.22 * relief
+            y = np.arange(h, dtype=np.float32)[:, None] + 0.12 * relief
+            out = cv2.remap(out, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+        # Освещение сверху слева по нормалям к поверхности.
+        dx = cv2.Sobel(relief, cv2.CV_32F, 1, 0, scale=0.125)
+        dy = cv2.Sobel(relief, cv2.CV_32F, 0, 1, scale=0.125)
+        shade = 0.65 * ((1 + 0.8 * dx + 0.55 * dy) / np.sqrt(1 + dx**2 + dy**2) - 1)
+        # Ограничение теней и бликов
+        out *= 1 + np.clip(shade, -0.32, 0)[..., None]
+        out += (1 - out) * np.clip(shade, 0, 0.20)[..., None]
+        return out
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
-        out = image.copy()
-        h, w = image.shape[:2]
+        if image.size == 0:
+            return image.copy()
+        if image.ndim == 2:
+            image = np.repeat(image[..., None], 3, axis=2)
+        out = image[..., :3].astype(np.float32) / 255.0
+        h, w = out.shape[:2]
 
-        num_noise = int(self.noise_amount * h * w)
-        ys = np.random.randint(0, h, num_noise // 2)
-        xs = np.random.randint(0, w, num_noise // 2)
-        out[ys, xs] = [255, 255, 255]
+        sepia_matrix = AntiqueFilter.SEPIA_MATRIX.astype(np.float32)
+        sepia = np.clip(out @ sepia_matrix.T, 0, 1)
+        out = (1 - self.sepia) * out + self.sepia * sepia
+        out = (out - 0.5) * 0.9 + 0.5
 
-        ys = np.random.randint(0, h, num_noise // 2)
-        xs = np.random.randint(0, w, num_noise // 2)
-        out[ys, xs] = [0, 0, 0]
+        y = (np.arange(h, dtype=np.float32) - (h - 1) / 2) / (h / 2)
+        x = (np.arange(w, dtype=np.float32) - (w - 1) / 2) / (w / 2)
+        distance_squared = (x[None, :] ** 2 + y[:, None] ** 2) / 2
+        out *= (1 - self.vignette * distance_squared)[..., None]
 
-        for _ in range(self.scratch_count):
-            x_pos = np.random.randint(0, w)
-            y_start = np.random.randint(0, h // 2)
-            y_end = np.random.randint(y_start, h)
-            thickness = np.random.randint(1, 2)
-            out[
-                y_start:y_end,
-                max(0, x_pos - thickness) : min(w, x_pos + thickness),
-            ] = [220, 220, 220]
+        if self.noise_amount > 0:
+            grain = self.rng.normal(0, self.noise_amount, (h, w)).astype(np.float32)
+            out += grain[..., None]
+        if self.scratch_count > 0:
+            scratch = self._scratch_mask(h, w)[..., None]
+            out = out * (1 - scratch) + 0.95 * scratch
+        if self.dust_count > 0:
+            dust = self._dust_mask(h, w)[..., None]
+            out = out * (1 - dust) + 0.08 * dust
 
-        return out
+        if self.fold_count > 0:
+            out = self._apply_paper_folds(out)
+        return np.clip(out * 255.0 + 0.5, 0, 255).astype(np.uint8)
 
 
 class NeonFilter(ImageFilter):
@@ -132,6 +263,7 @@ class NeonFilter(ImageFilter):
         sobel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float32)
         grad_x = cv2.filter2D(gray, -1, sobel_x)
         grad_y = cv2.filter2D(gray, -1, sobel_y)
+        # Сила перепада яркости
         magnitude = np.hypot(grad_x, grad_y)
         magnitude = np.clip(magnitude, 0, 255).astype(np.uint8)
         neon_b = np.clip(magnitude * 1.5, 0, 255).astype(np.uint8)
