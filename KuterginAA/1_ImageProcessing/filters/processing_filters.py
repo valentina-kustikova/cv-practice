@@ -13,11 +13,13 @@ class ResizeFilter(ImageFilter):
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
         orig_height, orig_width = image.shape[:2]
+        # Равномерные позиции строк
         row_indices = (
             np.linspace(0, orig_height - 1, self.target_height)
             .round()
             .astype(int)
         )
+        # Равномерные позиции столбцов
         col_indices = (
             np.linspace(0, orig_width - 1, self.target_width)
             .round()
@@ -32,7 +34,9 @@ class GrayScaleFilter(ImageFilter):
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
         b, g, r = image[:, :, 0], image[:, :, 1], image[:, :, 2]
         gray = 0.299 * r + 0.587 * g + 0.114 * b
+        # Целая яркость от 0 до 255
         gray = np.clip(gray, 0, 255).astype(np.uint8)
+        # Три одинаковых канала
         return np.dstack([gray, gray, gray])
 
 
@@ -42,9 +46,11 @@ class AntiqueFilter(ImageFilter):
     )
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
+        # Матричное смешивание каналов
         sepia_img = np.dot(image.astype(np.float32), self.SEPIA_MATRIX.T)
 
         h, w = image.shape[:2]
+        # Столбец Y и строка X
         y_grid, x_grid = np.ogrid[:h, :w]
         cy, cx = h / 2, w / 2
         max_dist = np.sqrt(cx**2 + cy**2)
@@ -52,6 +58,7 @@ class AntiqueFilter(ImageFilter):
         # Затемнение к краям
         vignette_mask = 1 - 0.5 * (dist / max_dist) ** 2
 
+        # Одна маска для всех каналов
         out = sepia_img * vignette_mask[:, :, np.newaxis]
         return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -78,6 +85,7 @@ class InfraredFilmFilter(ImageFilter):
         ir_g = np.clip(g * 0.3 + b * 0.2, 0, 255)
         ir_b = np.clip(b * 0.5, 0, 255)
 
+        # Собираем каналы BGR
         return np.dstack([ir_b, ir_g, ir_r]).astype(np.uint8)
 
 
@@ -127,6 +135,7 @@ class OldPhoto(ImageFilter):
             angles = self.rng.uniform(0, 2 * math.pi) + np.cumsum(
                 self.rng.normal(0, 0.18, steps)
             )
+            # Координаты из суммы шагов
             x = self.rng.uniform(0, w) + np.cumsum(0.5 * np.cos(angles))
             y = self.rng.uniform(0, h) + np.cumsum(0.5 * np.sin(angles))
             x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
@@ -163,6 +172,7 @@ class OldPhoto(ImageFilter):
         return mask
 
     def _paper_height(self, height: int, width: int) -> np.ndarray:
+        # Масштаб по короткой стороне
         scale = min(height, width)
         relief = np.zeros((height, width), dtype=np.float32)
         radius = int(np.ceil(0.75 * scale))
@@ -170,18 +180,24 @@ class OldPhoto(ImageFilter):
         for _ in range(self.fold_count):
             cx = self.rng.integers(width)
             cy = self.rng.integers(height)
+            # Обрезаем область по краям
             left, right = max(0, cx - radius), min(width, cx + radius + 1)
             top, bottom = max(0, cy - radius), min(height, cy + radius + 1)
+            # Координаты от центра залома
             y, x = np.ogrid[top - cy : bottom - cy, left - cx : right - cx]
             x, y = x.astype(np.float32), y.astype(np.float32)
+            # Срез общей карты высот
             patch = relief[top:bottom, left:right]
 
+            # Выступ или впадина
             polarity = int(self.rng.choice([-1, 1]))
+            # Круглое основание залома
             mound = np.maximum(1 - (x**2 + y**2) / (0.5 * scale) ** 2, 0)
             patch += polarity * 0.035 * scale * mound**3
 
             # Вокруг каждого залома сходятся сгибы разной длины и кривизны.
             rotation = self.rng.uniform(0, 2 * math.pi)
+            # Три направления через 120°
             for direction in (0, 2 * math.pi / 3, 4 * math.pi / 3):
                 angle = rotation + direction + self.rng.uniform(-0.5, 0.5)
                 length = scale * self.rng.uniform(0.20, 0.58)
@@ -192,33 +208,42 @@ class OldPhoto(ImageFilter):
                 cos_angle, sin_angle = math.cos(angle), math.sin(angle)
                 # Проекция вдоль сгиба
                 along = x * cos_angle + y * sin_angle
+                # Доля пути вдоль сгиба
                 progress = np.clip(along / length, 0, 1)
                 # Поперечный отступ с изгибом
                 across = -x * sin_angle + y * cos_angle - bend * length * progress**2
                 behind_center = np.maximum(-along, 0) / fold_width
                 # Затухание вдоль сгиба
                 taper = (1 - progress**2) ** 2 * np.exp(-behind_center**2)
+                # Сгиб сужается к концу
                 distance = across / (fold_width * (1 - 0.55 * progress))
+                # Высота убывает поперёк сгиба
                 profile = np.exp(0.18 - np.hypot(distance, 0.18))
+                # Складываем высоты сгибов
                 patch += depth * taper * profile
 
         return relief
 
     def _apply_paper_folds(self, out: np.ndarray) -> np.ndarray:
         h, w = out.shape[:2]
+        # Карта высот бумаги
         relief = self._paper_height(h, w)
         if max(h, w) < 32767:  # Ограничение размеров в cv2.remap.
             # Дробные координаты выборки
             x = np.arange(w, dtype=np.float32) + 0.22 * relief
             y = np.arange(h, dtype=np.float32)[:, None] + 0.12 * relief
+            # Билинейная выборка, повтор краёв
             out = cv2.remap(out, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
         # Освещение сверху слева по нормалям к поверхности.
+        # Наклоны по X и Y
         dx = cv2.Sobel(relief, cv2.CV_32F, 1, 0, scale=0.125)
         dy = cv2.Sobel(relief, cv2.CV_32F, 0, 1, scale=0.125)
+        # Поправка относительно плоской бумаги
         shade = 0.65 * ((1 + 0.8 * dx + 0.55 * dy) / np.sqrt(1 + dx**2 + dy**2) - 1)
-        # Ограничение теней и бликов
+        # Тени при отрицательной поправке
         out *= 1 + np.clip(shade, -0.32, 0)[..., None]
+        # Блики приближают цвет к белому
         out += (1 - out) * np.clip(shade, 0, 0.20)[..., None]
         return out
 
@@ -226,6 +251,7 @@ class OldPhoto(ImageFilter):
         if image.size == 0:
             return image.copy()
         if image.ndim == 2:
+            # Копируем яркость в BGR
             image = np.repeat(image[..., None], 3, axis=2)
         out = image[..., :3].astype(np.float32) / 255.0
         h, w = out.shape[:2]
@@ -237,7 +263,9 @@ class OldPhoto(ImageFilter):
 
         y = (np.arange(h, dtype=np.float32) - (h - 1) / 2) / (h / 2)
         x = (np.arange(w, dtype=np.float32) - (w - 1) / 2) / (w / 2)
+        # X — строка, Y — столбец
         distance_squared = (x[None, :] ** 2 + y[:, None] ** 2) / 2
+        # Добавляем ось каналов
         out *= (1 - self.vignette * distance_squared)[..., None]
 
         if self.noise_amount > 0:
@@ -270,4 +298,5 @@ class NeonFilter(ImageFilter):
         neon_g = np.clip(magnitude * 0.3, 0, 255).astype(np.uint8)
         neon_r = np.clip(magnitude * 1.2, 0, 255).astype(np.uint8)
 
+        # Собираем каналы BGR
         return np.dstack([neon_b, neon_g, neon_r])
