@@ -237,43 +237,16 @@ venv/Scripts/python main.py --mode test --extractor resnet101 --layer layer2 --v
 
 ## Программная реализация
 
-### `bag_of_words.py` - мешок визуальных слов
-- `BagOfWords` - инкапсулирует словарь и классификатор:
-  - `build_vocabulary(descriptor_list)` - обучает `MiniBatchKMeans` на подвыборке дескрипторов.
-  - `compute_histogram(descriptors)` / `compute_histograms(descriptor_list)` - вычисляет L1-нормированные BoW-гистограммы.
-  - `create_classifier()`, `train(histograms, labels)` - обучает `RandomForestClassifier`.
-  - `predict(histograms)`, `predict_scores(histograms)` - предсказывает метки классов и матрицу достоверностей по всем классам набора.
-  - `save_model(path)`, `load_model(path)` - сохранение и загрузка модели через `joblib`.
+Приложение имеет модульную архитектуру:
 
-### `feature_extractors.py` - извлечение локальных признаков
-- `FeatureExtractor` (ABC) - базовый класс экстракторов: абстрактный метод `detect_and_compute(image)`, `empty_descriptors()`, список поддерживаемых методов `available_names()` и фабричный метод `create(name, device, layer)`.
-- `ClassicalExtractor` (ABC) - базовый класс для классических методов: предобработка `preprocess(image)`, абстрактный `compute_raw(gray)` и конвертация `convert_descriptors(raw_descriptors)`.
-  - `SiftExtractor` - обертка над `cv2.SIFT_create(nfeatures=1000)` (`descriptor_size = 128`).
-  - `OrbExtractor` - обертка над `cv2.ORB_create(nfeatures=1000)` с распаковкой бинарных дескрипторов в `float32` (`descriptor_size = 256`).
-- `CnnExtractorBase` (ABC) - базовый класс для нейросетевых экстракторов: в `__init__` разрешает слой (`self.default_layer` при `layer=None`), строит подграф через `create_feature_extractor`, проверяет форму выхода `N x C x H x W` и определяет `descriptor_size`; реализует `preprocess`, `postprocess` и `detect_and_compute`.
-  - `AlexNetExtractor` (`name = "alexnet"`, `default_layer = "features.11"`) - загружает предобученный AlexNet.
-  - `ResNet101Extractor` (`name = "resnet101"`, `default_layer = "layer3"`) - загружает предобученный ResNet-101.
-
-### `main.py` - точка входа
-- `cli_argument_parser()` - разбор аргументов командной строки.
-- `extractor_tag(name, layer)`, `default_model_path(args)` - формирование имен файлов моделей и кеша с учетом выбранного слоя.
-- `extract_descriptors_for_dataset(extractor, paths)`, `load_or_extract_descriptors(...)` - извлечение дескрипторов для выборки с обработкой ошибок чтения и кешированием.
-- `top_k_accuracy(scores, labels, k)`, `log_per_class_accuracy(...)` - расчет точности top-K и логирование точности по каждому классу.
-- `run_train(args)`, `load_trained_model(args)`, `run_test(args)`, `run_predict(args)` - пайплайны трех режимов работы.
-- `main()` - настройка `logging`, валидация аргументов, запуск выбранного режима и обработка исключений.
-
-### `data_loader.py` - загрузка набора данных
-- `DataLoader` (ABC) - абстрактный класс со свойством `class_names` и методом `load(split)`.
-- `LandmarksDataLoader(root, sources)` - реализация загрузчика для структуры `<root>/<split>/<source>/<NN_ClassName>/<image>`; собирает отсортированный список классов по всем частям набора и возвращает `(paths, labels)`.
-
-### `utils.py` - вспомогательные утилиты
-- `to_system_path(path)` - в Windows добавляет префикс `\\?\` к абсолютному пути для обхода ограничения `MAX_PATH`.
-- `read_image(path)` - читает изображение через `np.fromfile` и `cv2.imdecode` (поддержка не-ASCII путей с кириллицей).
-- `is_image_file(file_name)`, `list_image_files(directory)` - фильтрация по расширениям (`.jpg`, `.jpeg`, `.png`, `.bmp`, `.webp`) и получение отсортированного списка файлов изображений.
-
-### `visualization.py` - визуализация результатов
-- `plot_histogram(histogram, title, save_path, show)` - строит и сохраняет/показывает BoW-гистограмму.
-- `visualize_image_with_histogram(image, histogram, predicted_class, save_path, show)` - отображает входное изображение с предсказанным классом рядом с его BoW-гистограммой.
+| Модуль | Основные классы и функции | Назначение |
+|---|---|---|
+| `bag_of_words.py` | `BagOfWords` (`build_vocabulary`, `compute_histogram`, `compute_histograms`, `create_classifier`, `train`, `predict`, `predict_scores`, `save_model`, `load_model`) | Построение словаря визуальных слов (`MiniBatchKMeans`), вычисление L1-нормированных BoW-гистограмм, обучение/инференс `RandomForestClassifier` и сохранение модели через `joblib` |
+| `feature_extractors.py` | `FeatureExtractor`, `ClassicalExtractor` (`SiftExtractor`, `OrbExtractor`), `CnnExtractorBase` (`AlexNetExtractor`, `ResNet101Extractor`) | Извлечение локальных дескрипторов классическими методами OpenCV (`SIFT`, `ORB`) и с выбранных слоев предобученных CNN (`AlexNet`, `ResNet-101`) |
+| `data_loader.py` | `DataLoader`, `LandmarksDataLoader` | Загрузка путей к изображениям, сбор отсортированного списка классов и разметки по частям датасета (`trainval`, `test`) |
+| `utils.py` | `to_system_path`, `read_image`, `is_image_file`, `list_image_files` | Поддержка длинных путей Windows (`\\?\`, `np.fromfile` + `cv2.imdecode`), фильтрация и перечисление файлов изображений |
+| `visualization.py` | `plot_histogram`, `visualize_image_with_histogram` | Построение, отображение и сохранение BoW-гистограммы и изображения с предсказанным классом |
+| `main.py` | `cli_argument_parser`, `extractor_tag`, `default_model_path`, `extract_descriptors_for_dataset`, `load_or_extract_descriptors`, `top_k_accuracy`, `log_per_class_accuracy`, `run_train`, `load_trained_model`, `run_test`, `run_predict`, `main` | Разбор аргументов CLI, кеширование дескрипторов, расчет точности `top-K`, запуск режимов `train`, `test` и `predict` |
 
 ## Результаты экспериментов
 
