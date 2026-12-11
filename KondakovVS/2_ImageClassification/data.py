@@ -21,8 +21,8 @@ class NnsuDataLoader(DataLoader):
         if not directory.is_dir():
             raise FileNotFoundError(f"Нет папки {directory}. Передайте --data с путём к папке trainval и test.")
 
-        folders = sorted(path for path in directory.iterdir() if path.is_dir())
-        class_folders = [path for path in folders if path.name.lower() not in self.SOURCES]
+        folders = sorted(path for path in directory.iterdir() if path.is_dir()) # папки источники
+        class_folders = [path for path in folders if path.name.lower() not in self.SOURCES] # папки классы
         if not class_folders:
             for source in folders:
                 if source.name.lower() in self.SOURCES:

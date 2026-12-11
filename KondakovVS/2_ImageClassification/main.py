@@ -61,7 +61,7 @@ def visualize_image_with_histogram(image, histogram, label, output, show):
     plt.close(figure)
 
 
-def extract_samples(samples, extractor):
+def extract_samples(samples, extractor): # пара признак фото
     for number, (path, label) in enumerate(samples, start=1):
         image = read_image(path)
         if number % 100 == 0 or number == len(samples):
@@ -72,10 +72,10 @@ def extract_samples(samples, extractor):
 def run_train(args):
     if args.words < 2:
         raise ValueError("Укажите --words не меньше 2.")
-    samples = NnsuDataLoader(args.data).samples("trainval")
+    samples = NnsuDataLoader(args.data).samples("trainval") # получаем путь к фото и класс
     extractor = FeatureExtractor.create(args.feature)
-    descriptors = []
-    labels = []
+    descriptors = [] # признаки
+    labels = [] # правиотные ответы
     for rows, label in extract_samples(samples, extractor):
         descriptors.append(rows)
         labels.append(label)
@@ -85,7 +85,7 @@ def run_train(args):
     logging.info("Модель сохранена: %s", args.model.resolve())
 
 
-def run_test(args):
+def run_test(args): # проверяем обученную модель на фото новых
     model = BagOfWords.load_model(args.model)
     samples = NnsuDataLoader(args.data).samples("test")
     unknown = {label for _, label in samples} - set(model.classifier.classes_)
@@ -104,9 +104,9 @@ def run_test(args):
 
 def run_predict(args):
     model = BagOfWords.load_model(args.model)
-    extractor = FeatureExtractor.create(model.feature)
+    extractor = FeatureExtractor.create(model.feature) # способ извлечения признаков 
     image = read_image(args.image)
-    descriptors = extractor.detect_and_compute(image)
+    descriptors = extractor.detect_and_compute(image) # описания участков
     if not len(descriptors):
         logging.warning("Не найдено деталей: гистограмма нулевая, ответ может быть ненадёжным.")
     histogram = model.histogram(descriptors)
