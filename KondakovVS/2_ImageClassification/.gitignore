@@ -1,0 +1,7 @@
+.venv/
+/dataset/
+/Dataset/
+/Dataset.zip
+*.joblib
+/prediction.png
+/results/
