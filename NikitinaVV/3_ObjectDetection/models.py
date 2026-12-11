@@ -73,7 +73,7 @@ class ModelWrapper(ABC):
 
         xywh = np.column_stack([boxes[:, :2], boxes[:, 2:] - boxes[:, :2]]) #NMS принимает (x, y, w, h)
         indices = cv2.dnn.NMSBoxesBatched(xywh.tolist(), scores.tolist(), class_ids.tolist(),
-                                          self.conf_threshold, self.nms_threshold) #удаление дубликатов одного класса. Возвращает массив оставшихся прямоугольников
+                                          self.conf_threshold, self.nms_threshold) #удаление дубликатов одного объекта. Возвращает массив оставшихся прямоугольников
         return [Detection(int(class_ids[i]), float(scores[i]), tuple(int(round(v)) for v in boxes[i]))
                 for i in np.array(indices).flatten()] #номер класса + уверенность + координаты прямоугольника
 
