@@ -100,4 +100,17 @@ def cli_argument_parser() -> argparse.Namespace:
         help="Начальное значение генератора случайных чисел (OldPhoto)",
     )
 
+    parser.add_argument(
+        "--line-width",
+        type=float,
+        default=1.0,
+        help="Ширина светлого контура (neon)",
+    )
+    parser.add_argument(
+        "--glow-strength",
+        type=float,
+        default=1.0,
+        help="Сила свечения вокруг контура (neon)",
+    )
+
     return parser.parse_args()

@@ -35,6 +35,11 @@ def main():
             }
         elif args.filter == "fade":
             filter_kwargs = {"factor": args.factor}
+        elif args.filter == "neon":
+            filter_kwargs = {
+                "line_width": args.line_width,
+                "glow_strength": args.glow_strength,
+            }
         elif args.filter in ("OldPhoto", "old_photo"):
             filter_kwargs = {
                 "noise_amount": args.noise,

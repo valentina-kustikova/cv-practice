@@ -15,6 +15,7 @@ class ResizeFilter(ImageFilter):
         orig_height, orig_width = image.shape[:2]
         # Равномерные позиции строк
         row_indices = (
+            # Последний индекс — высота минус один
             np.linspace(0, orig_height - 1, self.target_height)
             .round()
             .astype(int)
@@ -202,7 +203,7 @@ class OldPhoto(ImageFilter):
                 angle = rotation + direction + self.rng.uniform(-0.5, 0.5)
                 length = scale * self.rng.uniform(0.20, 0.58)
                 fold_width = max(1.0, scale * self.rng.uniform(0.019, 0.042))
-                bend = self.rng.uniform(-0.28, 0.28)
+                bend = self.rng.uniform(-0.28, 0.28) #величина и сторона изгиба
                 depth = polarity * fold_width * self.rng.uniform(0.75, 1.25)
 
                 cos_angle, sin_angle = math.cos(angle), math.sin(angle)
@@ -228,6 +229,7 @@ class OldPhoto(ImageFilter):
         h, w = out.shape[:2]
         # Карта высот бумаги
         relief = self._paper_height(h, w)
+        # За пределом remap оставляем освещение
         if max(h, w) < 32767:  # Ограничение размеров в cv2.remap.
             # Дробные координаты выборки
             x = np.arange(w, dtype=np.float32) + 0.22 * relief
@@ -248,6 +250,7 @@ class OldPhoto(ImageFilter):
         return out
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
+        # Пустой массив при прямом вызове
         if image.size == 0:
             return image.copy()
         if image.ndim == 2:
@@ -261,6 +264,7 @@ class OldPhoto(ImageFilter):
         out = (1 - self.sepia) * out + self.sepia * sepia
         out = (out - 0.5) * 0.9 + 0.5
 
+        # Отступ от центра в долях полуоси
         y = (np.arange(h, dtype=np.float32) - (h - 1) / 2) / (h / 2)
         x = (np.arange(w, dtype=np.float32) - (w - 1) / 2) / (w / 2)
         # X — строка, Y — столбец
@@ -284,19 +288,96 @@ class OldPhoto(ImageFilter):
 
 
 class NeonFilter(ImageFilter):
+    def __init__(self, line_width: float = 1.0, glow_strength: float = 1.0):
+        self.line_width = float(line_width)
+        self.glow_strength = float(glow_strength)
+        if not np.isfinite(self.line_width) or self.line_width <= 0:
+            raise ValueError("Ширина линии neon должна быть конечной и больше 0.")
+        if not np.isfinite(self.glow_strength) or self.glow_strength < 0:
+            raise ValueError("Сила свечения neon должна быть конечной и неотрицательной.")
+
+    @staticmethod
+    def _gaussian_blur(field: np.ndarray, sigma: float) -> np.ndarray:
+        radius = int(np.ceil(3 * sigma))
+        offsets = np.arange(-radius, radius + 1, dtype=np.float32)
+        kernel = np.exp(-0.5 * (offsets / sigma) ** 2)
+        # Сумма весов равна единице
+        kernel /= kernel.sum()
+
+        # Размытие отдельно по осям
+        # Нулевые отступы для каналов
+        channel_padding = ((0, 0),) * (field.ndim - 2)
+        padded = np.pad(field, ((0, 0), (radius, radius)) + channel_padding, mode="edge")
+        # Свёртка каждой строки (ось 1)
+        horizontal = np.apply_along_axis(np.convolve, 1, padded, kernel, mode="valid")
+        padded = np.pad(horizontal, ((radius, radius), (0, 0)) + channel_padding, mode="edge")
+        # Свёртка каждого столбца (ось 0)
+        return np.apply_along_axis(np.convolve, 0, padded, kernel, mode="valid")
+
+    @staticmethod
+    def _sobel(gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        h, w = gray.shape
+        kernel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32) / 4
+        kernel_y = kernel_x.T
+        padded = np.pad(gray, 1, mode="edge")
+        gx = np.zeros_like(gray)
+        gy = np.zeros_like(gray)
+
+        for dy in range(3):
+            for dx in range(3):
+                pixels = padded[dy : dy + h, dx : dx + w]
+                gx += kernel_x[dy, dx] * pixels
+                gy += kernel_y[dy, dx] * pixels
+        return gx, gy
+
+    @staticmethod
+    def _contour_mask(gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
+        magnitude = np.hypot(gx, gy)
+        # Четыре направления градиента
+        direction = np.rint(np.arctan2(gy, gx) * (4 / np.pi)).astype(np.int8) % 4
+        h, w = magnitude.shape
+        padded = np.pad(magnitude, 1, mode="edge")
+        peaks = np.zeros_like(magnitude, dtype=bool)
+
+        # Максимумы поперёк контура
+        for index, (dy, dx) in enumerate(((0, 1), (1, 1), (1, 0), (1, -1))):
+            # Соседи вдоль градиента в обе стороны
+            ahead = padded[1 + dy : 1 + dy + h, 1 + dx : 1 + dx + w]
+            behind = padded[1 - dy : 1 - dy + h, 1 - dx : 1 - dx + w]
+            # При равенстве оставляем одну вершину
+            peaks |= (direction == index) & (magnitude >= ahead) & (magnitude > behind)
+
+        # Пороги силы контура
+        low, high = 0.048, 0.185
+        strength = np.clip((magnitude - low) / (high - low), 0, 1) ** 0.65
+        return np.where(peaks, strength, 0)
 
     def apply_filter(self, image: np.ndarray) -> np.ndarray:
-        gray = GrayScaleFilter().apply_filter(image)[:, :, 0].astype(np.float32)
-        sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]], dtype=np.float32)
-        sobel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]], dtype=np.float32)
-        grad_x = cv2.filter2D(gray, -1, sobel_x)
-        grad_y = cv2.filter2D(gray, -1, sobel_y)
-        # Сила перепада яркости
-        magnitude = np.hypot(grad_x, grad_y)
-        magnitude = np.clip(magnitude, 0, 255).astype(np.uint8)
-        neon_b = np.clip(magnitude * 1.5, 0, 255).astype(np.uint8)
-        neon_g = np.clip(magnitude * 0.3, 0, 255).astype(np.uint8)
-        neon_r = np.clip(magnitude * 1.2, 0, 255).astype(np.uint8)
+        img = image[..., :3].astype(np.float32) / 255
+        gray = img @ np.array([0.114, 0.587, 0.299], dtype=np.float32)
+        # Сглаживаем текстуру перед поиском контуров
+        smoothed = self._gaussian_blur(gray, 2.2)
+        gx, gy = self._sobel(smoothed)
+        contour = self._contour_mask(gx, gy)
 
-        # Собираем каналы BGR
-        return np.dstack([neon_b, neon_g, neon_r])
+        cyan = np.array([1.0, 0.63, 0.035], dtype=np.float32)
+        colored_contour = contour[..., None] * cyan
+        # Узкий и широкий ореолы
+        near_glow = 5.0 * self._gaussian_blur(colored_contour, 2.5)
+        far_glow = 12.0 * self._gaussian_blur(colored_contour, 12.0)
+        # Плавное насыщение свечения
+        glow = 1 - np.exp(-self.glow_strength * (near_glow + far_glow))
+
+        background = 0.6 * img + 0.09 * gray[..., None]
+        lit = background + (1 - background) * glow
+        core_sigma = max(0.1, 0.65 * self.line_width)
+        # Компенсируем размытие сердцевины
+        core_gain = 2.7 * max(1.0, self.line_width)
+        core = np.clip(core_gain * self._gaussian_blur(contour, core_sigma), 0, 1)[..., None]
+        # Светлая сердцевина поверх ореола
+        neon = lit * (1 - core) + 0.98 * core
+
+        result = np.empty_like(image, dtype=np.uint8)
+        result[..., :3] = np.rint(np.clip(neon, 0, 1) * 255).astype(np.uint8)
+        result[..., 3:] = np.clip(image[..., 3:] * 0.25, 0, 255).astype(np.uint8)
+        return result
