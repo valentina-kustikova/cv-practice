@@ -1,0 +1,7 @@
+
+/data/
+/results/
+/models/*
+!/models/final_resnet18_improved.joblib
+__pycache__/
+*.py[cod]
