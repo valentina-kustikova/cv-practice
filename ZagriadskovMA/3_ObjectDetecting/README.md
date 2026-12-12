@@ -86,7 +86,15 @@ $py = ".\.venv\Scripts\python.exe"
 
 Установщик создаёт `.venv`, устанавливает OpenCV и NumPy и подготавливает датасет. При первом запуске каждой модели программа скачивает её веса и конфигурацию. Для повторного запуска используются файлы из `models/`. Чтобы отдельно подготовить данные, выполните `python -m detection.download_dataset`.
 
-Для запуска в подготовленной CUDA-среде задайте `$py = ".\.venv-cuda\Scripts\python.exe"`. На тестовой машине среда использует пакеты из `requirements-cuda.txt` и совместимые библиотеки CUDA 12 и cuDNN 9, доступные загрузчику DLL. Параметр `--device cuda` проверяет наличие цели CUDA именно в OpenCV DNN.
+На Windows x64 с совместимым драйвером NVIDIA можно сразу подготовить обе среды. Флаг `--cuda` дополнительно создаёт `.venv-cuda`, устанавливает сборку OpenCV с CUDA 12.9, cuDNN 9.10.2 и остальные библиотеки из `requirements-cuda.txt`, затем проверяет доступность CUDA в OpenCV DNN. В эксперименте использовался 64-битный Python 3.13.
+
+```powershell
+python install_dependencies.py --cuda
+$py = ".\.venv-cuda\Scripts\python.exe"
+& $py main.py validate --model yolov3 --limit 3
+```
+
+При запуске через этот интерпретатор режим `auto` выбирает доступную CUDA. В итоговом JSON поле `device` покажет `cuda`. Для команд вида `python main.py ...` активируйте среду в текущем PowerShell командой `.\.venv-cuda\Scripts\Activate.ps1`. Явный аргумент `--device cpu` включает вычисления на процессоре.
 
 ### Просмотр и сохранение детекций
 
