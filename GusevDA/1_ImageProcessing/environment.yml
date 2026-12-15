@@ -1,6 +1,8 @@
 name: cv_practice
+# Источник пакетов Conda.
 channels:
   - conda-forge
+# Python и библиотеки для выполнения первой работы.
 dependencies:
   - python=3.10
   - numpy
