@@ -7,13 +7,13 @@ import numpy as np
 
 from image_filters import (
     apply_ellipse_mask,
-    neonify,
-    apply_aging,
+    neonify, # неон на исходное изображение + размытие границ
+    apply_aging, # сделать простую виньетку, с обычным затуханием, а также без шума ( || в виньетке размытие по краям)
     convert_to_grayscale,
     resize_image,
     desaturate_image,
     apply_film_whole,
-    apply_antique,
+    apply_antique, # сделать простую виньетку, с обычным затуханием, а также без шума ( || в виньетке размытие по краям)
 )
 
 
