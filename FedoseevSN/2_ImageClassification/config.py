@@ -1,0 +1,15 @@
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
+DEFAULT_IMAGE_SIZE = 640
+DEFAULT_INPUT_SIZE = 288
+DEFAULT_NFEATURES = 1000
+DEFAULT_VOCAB_SIZE = 1000
+DEFAULT_VOCAB_IMAGES = 500
+DEFAULT_MAX_DESCRIPTORS = 100_000
+DEFAULT_PCA = 128
+DEFAULT_SEED = 42
+CNN_BATCH_SIZE = 1
+
+SUPPORTED_EXTRACTORS = ("efficientnet_b0", "resnet50", "sift", "orb")
+SUPPORTED_CLASSIFIERS = ("linear_svm", "logreg", "svm", "rf", "knn")
