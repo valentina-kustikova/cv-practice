@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+VolkovaAA/2_ImageClassification/data/
+VolkovaAA/2_ImageClassification/models/
+VolkovaAA/2_ImageClassification/data/
+VolkovaAA/2_ImageClassification/models/
+VolkovaAA/2_ImageClassification/results/
+__pycache__/
+*.pyc
+.vscode/
