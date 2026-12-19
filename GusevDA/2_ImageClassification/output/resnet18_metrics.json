@@ -1,0 +1,208 @@
+{
+  "method": "resnet18",
+  "settings": {
+    "words": 256,
+    "normalization": "l1",
+    "kernel": "rbf",
+    "C": 10,
+    "validation_accuracy": 0.9135338345864662
+  },
+  "training_images": 1330,
+  "test_images": 2354,
+  "correct": 1512,
+  "accuracy": 0.6423109600679694,
+  "classification_report": {
+    "00_Other": {
+      "precision": 0.46153846153846156,
+      "recall": 0.5625,
+      "f1-score": 0.5070422535211268,
+      "support": 32.0
+    },
+    "01_NizhnyNovgorodKremlin": {
+      "precision": 0.8392857142857143,
+      "recall": 0.5222222222222223,
+      "f1-score": 0.6438356164383562,
+      "support": 270.0
+    },
+    "02_ChkalovStaircase": {
+      "precision": 0.8333333333333334,
+      "recall": 0.950920245398773,
+      "f1-score": 0.8882521489971347,
+      "support": 163.0
+    },
+    "03_RukavishnikovEstate": {
+      "precision": 0.7327586206896551,
+      "recall": 0.6071428571428571,
+      "f1-score": 0.6640625,
+      "support": 140.0
+    },
+    "04_ArkhangelskCathedral": {
+      "precision": 0.9193548387096774,
+      "recall": 0.5757575757575758,
+      "f1-score": 0.7080745341614907,
+      "support": 99.0
+    },
+    "05_PecherskyAscensionMonastery": {
+      "precision": 0.4549763033175355,
+      "recall": 0.8571428571428571,
+      "f1-score": 0.5944272445820433,
+      "support": 112.0
+    },
+    "06_ChurchOfTheNativity": {
+      "precision": 0.9010989010989011,
+      "recall": 0.4581005586592179,
+      "f1-score": 0.6074074074074074,
+      "support": 179.0
+    },
+    "07_StateBank": {
+      "precision": 0.8832116788321168,
+      "recall": 0.7515527950310559,
+      "f1-score": 0.8120805369127517,
+      "support": 161.0
+    },
+    "08_PalaceOfLabor": {
+      "precision": 0.5565217391304348,
+      "recall": 0.6274509803921569,
+      "f1-score": 0.5898617511520737,
+      "support": 102.0
+    },
+    "09_NizhnyNovgorodCathedralMosque": {
+      "precision": 0.6037735849056604,
+      "recall": 0.7272727272727273,
+      "f1-score": 0.6597938144329897,
+      "support": 44.0
+    },
+    "10_AlexanderNevskyCathedral": {
+      "precision": 0.8514851485148515,
+      "recall": 0.6013986013986014,
+      "f1-score": 0.7049180327868853,
+      "support": 143.0
+    },
+    "11_SpasskyOldFairCathedral": {
+      "precision": 0.8148148148148148,
+      "recall": 0.38596491228070173,
+      "f1-score": 0.5238095238095238,
+      "support": 57.0
+    },
+    "12_NizhnyNovgorodFair": {
+      "precision": 0.502283105022831,
+      "recall": 0.5699481865284974,
+      "f1-score": 0.5339805825242718,
+      "support": 193.0
+    },
+    "13_StPetersburgHermitage": {
+      "precision": 0.46835443037974683,
+      "recall": 0.7115384615384616,
+      "f1-score": 0.5648854961832062,
+      "support": 52.0
+    },
+    "14_MoscowKremlin": {
+      "precision": 0.21739130434782608,
+      "recall": 0.7017543859649122,
+      "f1-score": 0.33195020746887965,
+      "support": 57.0
+    },
+    "15_NNStateAcademicDramaTheaterGorky": {
+      "precision": 0.88,
+      "recall": 0.42718446601941745,
+      "f1-score": 0.5751633986928104,
+      "support": 103.0
+    },
+    "16_ChurchOfTheNativityWithTheRoyalChapel": {
+      "precision": 0.7272727272727273,
+      "recall": 0.45454545454545453,
+      "f1-score": 0.5594405594405595,
+      "support": 88.0
+    },
+    "17_MoscowStBasilsCathedral": {
+      "precision": 0.7547169811320755,
+      "recall": 0.8695652173913043,
+      "f1-score": 0.8080808080808081,
+      "support": 46.0
+    },
+    "18_MoscowCathedralOfChristTheSavior": {
+      "precision": 0.7777777777777778,
+      "recall": 0.84,
+      "f1-score": 0.8076923076923077,
+      "support": 50.0
+    },
+    "19_StPeterStIsaacsCathedral": {
+      "precision": 0.7169811320754716,
+      "recall": 0.8444444444444444,
+      "f1-score": 0.7755102040816326,
+      "support": 45.0
+    },
+    "20_StPeterRussianMuseum": {
+      "precision": 0.6896551724137931,
+      "recall": 0.9090909090909091,
+      "f1-score": 0.7843137254901961,
+      "support": 22.0
+    },
+    "21_StPeterKazanCathedral": {
+      "precision": 0.8285714285714286,
+      "recall": 0.6444444444444445,
+      "f1-score": 0.725,
+      "support": 45.0
+    },
+    "22_SirotkinHouse": {
+      "precision": 0.26785714285714285,
+      "recall": 0.7894736842105263,
+      "f1-score": 0.4,
+      "support": 19.0
+    },
+    "23_Nizhpolograf": {
+      "precision": 0.19047619047619047,
+      "recall": 0.47058823529411764,
+      "f1-score": 0.2711864406779661,
+      "support": 17.0
+    },
+    "24_MoscowPashkovHouse": {
+      "precision": 0.8461538461538461,
+      "recall": 0.9565217391304348,
+      "f1-score": 0.8979591836734694,
+      "support": 23.0
+    },
+    "25_MoscowMSUHighRise": {
+      "precision": 0.8214285714285714,
+      "recall": 0.8214285714285714,
+      "f1-score": 0.8214285714285714,
+      "support": 28.0
+    },
+    "26_StPeterSmolnyCathedral": {
+      "precision": 0.25,
+      "recall": 0.5714285714285714,
+      "f1-score": 0.34782608695652173,
+      "support": 14.0
+    },
+    "27_StPeterSingerHouse": {
+      "precision": 0.7586206896551724,
+      "recall": 0.8148148148148148,
+      "f1-score": 0.7857142857142857,
+      "support": 27.0
+    },
+    "28_StPeterSaviorOnSpilledBlood": {
+      "precision": 0.625,
+      "recall": 0.6521739130434783,
+      "f1-score": 0.6382978723404256,
+      "support": 23.0
+    },
+    "accuracy": 0.6423109600679694,
+    "macro avg": {
+      "precision": 0.6611963323701985,
+      "recall": 0.6784955804143828,
+      "f1-score": 0.6390343136085413,
+      "support": 2354.0
+    },
+    "weighted avg": {
+      "precision": 0.7275286530725333,
+      "recall": 0.6423109600679694,
+      "f1-score": 0.6553128187097407,
+      "support": 2354.0
+    }
+  },
+  "parameter_selection": {
+    "training_subset": 1064,
+    "validation_subset": 266,
+    "test_used_for_parameter_selection": false
+  }
+}

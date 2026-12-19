@@ -1,0 +1,78 @@
+[
+  {
+    "method": "resnet18",
+    "settings": {
+      "words": 256,
+      "normalization": "l1",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.9135338345864662
+    },
+    "training_images": 1330,
+    "test_images": 2354,
+    "correct": 1512,
+    "accuracy": 0.6423109600679694,
+    "parameter_selection": {
+      "training_subset": 1064,
+      "validation_subset": 266,
+      "test_used_for_parameter_selection": false
+    }
+  },
+  {
+    "method": "mobilenet_v2",
+    "settings": {
+      "words": 128,
+      "normalization": "hellinger",
+      "kernel": "rbf",
+      "C": 1,
+      "validation_accuracy": 0.8383458646616542
+    },
+    "training_images": 1330,
+    "test_images": 2354,
+    "correct": 1314,
+    "accuracy": 0.5581988105352591,
+    "parameter_selection": {
+      "training_subset": 1064,
+      "validation_subset": 266,
+      "test_used_for_parameter_selection": false
+    }
+  },
+  {
+    "method": "sift",
+    "settings": {
+      "words": 128,
+      "normalization": "l1",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.4482758620689655
+    },
+    "training_images": 1330,
+    "test_images": 2354,
+    "correct": 959,
+    "accuracy": 0.40739167374681395,
+    "parameter_selection": {
+      "training_subset": 232,
+      "validation_subset": 58,
+      "test_used_for_parameter_selection": false
+    }
+  },
+  {
+    "method": "orb",
+    "settings": {
+      "words": 128,
+      "normalization": "hellinger",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.3103448275862069
+    },
+    "training_images": 1330,
+    "test_images": 2354,
+    "correct": 522,
+    "accuracy": 0.221750212404418,
+    "parameter_selection": {
+      "training_subset": 232,
+      "validation_subset": 58,
+      "test_used_for_parameter_selection": false
+    }
+  }
+]
