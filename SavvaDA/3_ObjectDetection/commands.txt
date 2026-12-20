@@ -1,0 +1,68 @@
+в Anaconda Prompt
+
+1. Клонирование репозитория
+
+cd /d "%USERPROFILE%"
+git clone --branch savva_dariya_lab3 --single-branch --depth 1 https://github.com/DariyaSavva/cv-practice.git
+cd cv-practice\SavvaDA\3_ObjectDetection
+
+2. Создание виртуального окружения и установка зависимостей
+
+conda create -n cv-lab3 python=3.11 -y
+conda activate cv-lab3
+python -m pip install -r requirements.txt
+
+Если окружение cv-lab3 уже создано, достаточно его активировать и проверить зависимости.
+
+3. Проверка установки, моделей и примеров
+
+python --version
+python -c "import cv2, numpy; print('OpenCV:', cv2.__version__); print('NumPy:', numpy.__version__)"
+dir models
+dir examples
+python main.py --help
+
+4. Детектирование на изображении с помощью каждой модели
+
+python main.py image --input examples/images/000000.jpg --model yolov8n --output output/yolov8n.jpg
+python main.py image --input examples/images/000000.jpg --model yolov8s --output output/yolov8s.jpg
+python main.py image --input examples/images/000000.jpg --model yolov5s --output output/yolov5s.jpg
+
+5. Обработка директории изображений
+
+python main.py directory --input examples/images --model yolov8n --batch-size 2 --output output/predictions
+
+6. Обработка видео
+
+python main.py video --input examples/traffic.mp4 --model yolov8n --output output/detected.mp4
+
+7. Быстрая демонстрация валидационного режима
+
+Для этого достаточно принести исходный файл mov03478_bboxes.txt из датасета (примерно 500 КБ). Полный архив с изображениями не нужен.
+
+mkdir data\car_detection_dataset
+
+Скопировать файл mov03478_bboxes.txt в созданную директорию data\car_detection_dataset, затем выполнить:
+
+python main.py validate --input examples/images --annotations data/car_detection_dataset/mov03478_bboxes.txt --model yolov8n --output output/validation_demo.csv
+
+Метрики будут рассчитаны только на трёх демонстрационных кадрах, а не на всём датасете.
+
+8. Полная валидация (при необходимости)
+
+Датасет: https://cloud.unn.ru/s/bQedkcPmyMcKT63
+
+Распаковать датасет так, чтобы существовали:
+data\car_detection_dataset\imgs_MOV03478\
+data\car_detection_dataset\mov03478_bboxes.txt
+
+python main.py validate --input data/car_detection_dataset/imgs_MOV03478 --annotations data/car_detection_dataset/mov03478_bboxes.txt --model yolov8s
+
+Для оценки другой модели изменить --model на yolov8n или yolov5s.
+Полная валидация занимает от десятков минут до нескольких часов. На защите достаточно продемонстрировать пункт 7.
+
+9. Просмотр сохранённых результатов
+
+explorer output
+
+Результаты полных экспериментов всех трёх моделей приведены в README.md.
