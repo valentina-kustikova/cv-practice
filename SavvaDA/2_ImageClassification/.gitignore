@@ -1,0 +1,7 @@
+
+/data/
+/results/
+/models/*
+!/models/final_efficientnet_b0.joblib
+__pycache__/
+*.py[cod]
