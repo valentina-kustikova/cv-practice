@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+output_frames/
+evaluation_frames/
+test_result.jpg
+*.avi
+car_detection_dataset/
+yolov5su.onnx
+yolov8s.onnx
