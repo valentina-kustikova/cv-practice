@@ -109,28 +109,26 @@ def _thin_edges(magnitude: np.ndarray, gx: np.ndarray, gy: np.ndarray) -> np.nda
         result[keep] = magnitude[keep]  # Булева маска выбирает нужные элементы.
     return result
 
+def _gaussian_blur(array: np.ndarray, sigma: float) -> np.ndarray:
+    radius = math.ceil(3 * sigma)
+    offsets = np.arange(-radius, radius + 1, dtype=np.float32)
+    weights = np.exp(-0.5 * (offsets / sigma) ** 2)
+    weights /= weights.sum()
 
-def _blur_5(array: np.ndarray) -> np.ndarray:
-    """Один шаг мягкого размытия ядром [1,4,6,4,1]/16 по двум осям.
-
-    Двумерное ядро — внешнее произведение двух одномерных ядер. Разделение
-    на горизонтальный и вертикальный проход требует 5+5, а не 25 слагаемых.
-    """
     h, w = array.shape
-    weights = (1, 4, 6, 4, 1)  # Биномиальные веса: сумма 16, центр весит больше.
-    # Горизонтальная свёртка: по два дополнительных столбца с каждой стороны.
-    padded = np.pad(array, ((0, 0), (2, 2)), mode="edge")
-    horizontal = np.zeros((h, w), dtype=np.float32)
-    for offset, weight in enumerate(weights):
-        # Сдвигаем окно на offset, умножаем каждую матрицу на её вес.
-        horizontal += weight * padded[:, offset:offset + w]
-    horizontal /= 16.0  # Нормировка сохраняет постоянную яркость.
-    # Вертикальная свёртка той же последовательностью весов по строкам.
-    padded = np.pad(horizontal, ((2, 2), (0, 0)), mode="edge")
-    vertical = np.zeros((h, w), dtype=np.float32)
-    for offset, weight in enumerate(weights):
-        vertical += weight * padded[offset:offset + h, :]
-    return vertical / 16.0
+    padded = np.pad(array, ((0, 0), (radius, radius)), mode="edge")
+    horizontal = np.zeros_like(array, dtype=np.float32)
+
+    for i, weight in enumerate(weights):
+        horizontal += weight * padded[:, i:i + w]
+
+    padded = np.pad(horizontal, ((radius, radius), (0, 0)), mode="edge")
+    result = np.zeros_like(horizontal)
+
+    for i, weight in enumerate(weights):
+        result += weight * padded[i:i + h, :]
+
+    return result
 
 
 class ImageFilter(ABC):
@@ -524,11 +522,31 @@ class Neon(ImageFilter):
 
         # 4. Ближний ореол — 2 прохода мягкого размытия. Дальний ореол
         # шире: ещё несколько проходов, число зависит от размера картинки.
-        near = _blur_5(_blur_5(edges))
-        far = near.copy()
-        passes = max(4, min(18, int(min(gray.shape) / 65)))
-        for _ in range(passes):
-            far = _blur_5(far)
+        h, w = edges.shape
+        padded = np.pad(edges, 1, mode="edge")
+
+        light_source = np.maximum.reduce([
+            padded[dy:dy + h, dx:dx + w]
+            for dy in range(3)
+            for dx in range(3)
+        ])
+
+        size = min(gray.shape)
+
+        medium_sigma = max(3.0, min(25.0, size * 0.016))
+        far_sigma = max(5.0, min(55.0, size * 0.040))
+
+        near = _gaussian_blur(light_source, 2.0)
+        medium = _gaussian_blur(light_source, medium_sigma)
+        far = _gaussian_blur(light_source, far_sigma)
+
+        glow = (
+            0.32 * (1.0 - np.exp(-3.0 * near))
+            + 0.42 * (1.0 - np.exp(-1.3 * medium_sigma * medium))
+            + 0.42 * (1.0 - np.exp(-1.15 * far_sigma * far))
+        )
+
+        glow = np.clip(glow, 0.0, 1.0)
 
         # 5. Цвет и свечение. BGR-вектор формы (3,) автоматически
         # распространяется на всю H×W×3 матрицу через broadcasting.
@@ -536,9 +554,6 @@ class Neon(ImageFilter):
         color = np.asarray(self.COLORS[self.color], dtype=np.float32)
         # Сердцевина горячее и светлее ореола: смесь насыщенного цвета с белым.
         core_color = 0.55 * color + 0.45 * 255.0
-        # Амплитуда ореола зависит от локальной линии, а не общего max кадра.
-        # Это предотвращает глобальное пересвечивание случайных слабых границ.
-        glow = np.clip(1.9 * near + 2.6 * far, 0.0, 1.0)
         # Фон сохраняет лишь немного исходника и яркости (детали ещё видны).
         dark_base = 0.065 * src + 0.035 * gray[..., None]
         halo = 0.90 * glow[..., None] * color
