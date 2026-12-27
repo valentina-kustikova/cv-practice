@@ -15,8 +15,9 @@
 | --- | --- | --- | --- | --- | --- |
 | YOLOv8n | YOLOv8 (Ultralytics) | 640×640 | `(1, 84, 8400)` | 80 (COCO) | `models/yolov8n.onnx` |
 | YOLOv8s | YOLOv8 (Ultralytics) | 640×640 | `(1, 84, 8400)` | 80 (COCO) | `models/yolov8s.onnx` |
+| YOLOv8m | YOLOv8 (Ultralytics) | 640×640 | `(1, 84, 8400)` | 80 (COCO) | `models/yolov8m.onnx` |
 
-Модели обучены на COCO и используются без дообучения; из 80 классов для оценки берётся `car`. Модели получены экспортом весов Ultralytics в ONNX (opset 12, `imgsz=640`) и загружаются через `cv2.dnn.readNetFromONNX`.
+Модели обучены на COCO и используются без дообучения; из 80 классов для оценки берётся `car`. YOLOv8n и YOLOv8s получены экспортом весов Ultralytics в ONNX (opset 12, `imgsz=640`); YOLOv8m — готовый ONNX-экспорт тех же официальных весов (opset 17, `imgsz=640`) из репозитория [cabelo/yolov8](https://huggingface.co/cabelo/yolov8). Все модели загружаются через `cv2.dnn.readNetFromONNX`; препроцессинг и постобработка для трёх моделей одинаковы.
 
 ## Препроцессинг и постобработка
 
@@ -64,14 +65,7 @@ Get-ChildItem -LiteralPath .\dataset\car_detection_dataset -Name
 
 ### 3. Модели
 
-Готовые файлы `models/yolov8n.onnx` и `models/yolov8s.onnx` поставляются вместе с работой. При необходимости их можно получить экспортом:
-
-```powershell
-& $python -m pip install ultralytics
-& $python -c "from ultralytics import YOLO; YOLO('yolov8n.pt').export(format='onnx', imgsz=640, opset=12)"
-```
-
-Экспорт создаёт `yolov8n.onnx` в текущей папке; скопируйте файл в `models`.
+Готовые файлы `models/yolov8n.onnx`, `models/yolov8s.onnx` и `models/yolov8m.onnx` поставляются вместе с работой. 
 
 ### 4. Детектирование на одном изображении
 
@@ -99,8 +93,11 @@ Get-ChildItem -LiteralPath .\dataset\car_detection_dataset -Name
 
 | Модель | TPR | FDR | TP | FP | FN | Кадров |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| YOLOv8n | 90.80% | 17.50% | 17546 | 3723 | 1778 | 3456 |
-| YOLOv8s | 96.47% | 21.64% | 18642 | 5147 | 682 | 3456 |
+| YOLOv8n | 93.14% | 17.38% | 17998 | 3787 | 1326 | 3456 |
+| YOLOv8s | 96.46% | 21.64% | 18640 | 5149 | 684 | 3456 |
+| YOLOv8m | 96.23% | 22.21% | 18595 | 5310 | 729 | 3456 |
+
+Все три модели проверены без дообучения на одних и тех же кадрах: класс `CAR`, `--conf 0.25`, `--nms 0.45`, `--iou 0.5`.
 
 ## Программная реализация
 

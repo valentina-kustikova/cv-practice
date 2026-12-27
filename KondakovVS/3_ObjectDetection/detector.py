@@ -65,7 +65,8 @@ class ModelWrapper(abc.ABC):
     """Абстрактная обёртка: set_input -> inference -> process_output."""
 
     def __init__(self, model_path, class_names, conf=0.25, nms=0.45):
-        self.net = cv2.dnn.readNetFromONNX(str(model_path))
+        model_bytes = np.frombuffer(Path(model_path).read_bytes(), dtype=np.uint8)
+        self.net = cv2.dnn.readNetFromONNX(model_bytes)
         self.class_names = class_names
         self.conf = conf
         self.nms = nms
@@ -74,7 +75,7 @@ class ModelWrapper(abc.ABC):
     @abc.abstractmethod
     def set_input(self, image):
         """Подготовить вход и передать его в сеть."""
-
+ 
     @abc.abstractmethod
     def inference(self):
         """Прямой проход сети."""
@@ -89,37 +90,37 @@ class ModelWrapper(abc.ABC):
 
 
 class YoloV8Model(ModelWrapper):
-    """YOLOv8 ONNX: выход (1, 4 + число классов, 8400)."""
+    """YOLOv8 ONNX: выход (1, 4 + число классов, 8400(число кандидатов))."""
 
     def set_input(self, image):
         self.prepared = Image(image)
-        self.net.setInput(self.prepared.blob()) # кладем на вход модели
+        self.net.setInput(self.prepared.blob()) # передаем кадр на вход модели в виде тензора (1, 3, 640, 640)
 
-    def inference(self): # проход сети
-        return self.net.forward()
+    def inference(self): # прямой проход сети
+        return self.net.forward() # массив с предсказаниями (координаты боксов и вероятности классов, 1 84 8400)
 
     def process_output(self, output):
         predictions = np.asarray(output)[0] # убираем батч
-        if predictions.shape[0] < predictions.shape[1]: # переворачиваем если первая ось каналы 
-            predictions = predictions.T  # (8400, 4 + C)
+        if predictions.shape[0] < predictions.shape[1]: # делаем так чтобы было (8400, 4 + C). 8400 рамок с 84 оценками в каждом
+            predictions = predictions.T # переворачиваем массив чтобы чтобы каждая строка описывала одну рамку
         boxes, scores = predictions[:, :4], predictions[:, 4:] # cx,cy,w,h 640x640, вероятности классов
-        class_ids = scores.argmax(axis=1) # номер самого вероятного класса
+        class_ids = scores.argmax(axis=1) # номер самого вероятного класса для каждой рамки
         confidences = scores[np.arange(len(scores)), class_ids] # увренность выбранного класса
         keep = confidences >= self.conf # отсекаем все что ниже заданной уверенности (0,25)
         boxes, class_ids, confidences = boxes[keep], class_ids[keep], confidences[keep]
         if not len(boxes):
             return []
 
-        cx, cy, width, height = boxes.T # сцентры, ширина,выоста
+        cx, cy, width, height = boxes.T # сцентры, ширина,выоста боксов
         xyxy = np.stack(
             [cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2], axis=1
-        ) # переводим в формат с двумя углами
+        ) # переводим в формат с двумя углами (левый верхний и правый нижний)
         detections = []
         for class_id in np.unique(class_ids):
-            mask = class_ids == class_id # маска где тру там где класс предсказан
+            mask = class_ids == class_id # маска где сравниваем все классы с текущим классом
             subset, subset_conf = xyxy[mask], confidences[mask] # отставлчем только его боксы и конфиденс
             xywh = [[*box[:2], box[2] - box[0], box[3] - box[1]] for box in subset.tolist()] # смена формата по opencv
-            indices = cv2.dnn.NMSBoxes(xywh, subset_conf.tolist(), self.conf, self.nms) # сортируем боксы по уверенности, берем самый уверенный, удаляем все что пересекается с ним сильнее порога IOU
+            indices = cv2.dnn.NMSBoxes(xywh, subset_conf.tolist(), self.conf, self.nms) # сортируем боксы по уверенности, берем самый уверенный, отбрасываем те которые пересекаются с ним больше чем на nms
             for index in np.array(indices).reshape(-1): # привоим к одномерному массиву
                 box = self.prepared.to_original(subset[index]) # возвращаем корды к исходным
                 detections.append(

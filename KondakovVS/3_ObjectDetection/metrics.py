@@ -1,4 +1,5 @@
 """Оценка качества: разметка, IoU, TP/FP/FN, TPR и FDR."""
+"""TPR - сколько нашли, FDR - сколько ложных срабатываний."""
 
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def calculate_frame_stats(ground_truth_boxes, detections, iou_threshold=0.5):
             value = iou(detection.box, box)
             if value > best_iou:
                 best_index, best_iou = index, value
-        if best_iou >= iou_threshold:
+        if best_index >= 0 and best_iou >= iou_threshold:
             tp += 1
             remaining.pop(best_index)
         else:
