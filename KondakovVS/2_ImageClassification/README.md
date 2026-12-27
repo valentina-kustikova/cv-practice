@@ -79,8 +79,8 @@ Get-ChildItem -LiteralPath $data -Name
 & $python main.py train --data $data --feature orb --words 128 --model .\results\orb.joblib
 
 # Нейросетевые признаки
-& $python main.py train --data $data --feature resnet50 --words 256 --model .\results\resnet50.joblib
-& $python main.py train --data $data --feature efficientnet_b0 --words 256 --model .\results\efficientnet_b0.joblib
+& $python main.py train --data $data --feature resnet50 --layer4 --words 256 --model .\results\resnet50.joblib
+& $python main.py train --data $data --feature efficientnet_b0 --layer4 --words 256 --model .\results\efficientnet_b0.joblib
 ```
 
 Слой нейросети задаётся флагом `--layer`, например `--layer layer3` или `--layer features.6`. Без флага используется слой по умолчанию. Слой записывается в файл модели, поэтому `test` и `predict` не требуют `--layer` и берут его из модели.
