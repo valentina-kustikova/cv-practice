@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+models/
+data/car_detection_dataset/
+car_detection_dataset/
+results/
+*.pt
+*.onnx
