@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+/saved/
+/results/
+*.pkl
+*.pth
+!models/effnet_b0_320_logreg_k1500.pkl
+!models/mobilenet_v2_all_layers.pkl
+!models/resnet18_all_layers.pkl
+!models/efficientnet_b0.pth
+!models/efficientnet_v2_s.pth
+!models/mobilenet_v2.pth
+!models/resnet18.pth
+*.npz
+.venv/
+venv/

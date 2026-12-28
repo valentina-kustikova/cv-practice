@@ -1,0 +1,8 @@
+opencv-python==4.14.0.94
+numpy
+scikit-learn==1.9.1
+torch
+torchvision
+matplotlib
+seaborn
+joblib
