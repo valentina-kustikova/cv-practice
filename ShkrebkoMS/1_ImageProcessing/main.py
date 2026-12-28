@@ -20,10 +20,10 @@ def cli_argument_parser():
                         help="параметр фильтра (например, коэффициент масштабирования для resize и др. фильтров)")
     parser.add_argument("-s", "--softness", type=float, default=None,
                         help="мягкость края маски (для matte)")
-    parser.add_argument("-r", "--radius", type=float, default=None,
-                        help="радиус свечения в пикселях, целое от 0 до 50 (для neon)")
-    parser.add_argument("-t", "--threshold", type=float, default=None,
-                        help="порог силы границ от 0 до 255 (для neon)")
+    parser.add_argument("-w", "--line-width", type=float, default=1.0,
+                        help="толщина линии neon, больше 0 (по умолчанию 1)")
+    parser.add_argument("-g", "--glow-strength", type=float, default=1.0,
+                        help="сила свечения neon, от 0 (по умолчанию 1)")
 
     return parser.parse_args()
 
@@ -47,7 +47,10 @@ def main():
         sys.exit(1)
 
     try:
-        image_filter = ImageFilter.get_filter(args.filter, args.param, args.softness, args.radius, args.threshold)
+        image_filter = ImageFilter.get_filter(
+            args.filter, args.param, args.softness,
+            line_width=args.line_width, glow_strength=args.glow_strength
+        )
     except ValueError as error:
         print("Ошибка:", error)
         sys.exit(1)

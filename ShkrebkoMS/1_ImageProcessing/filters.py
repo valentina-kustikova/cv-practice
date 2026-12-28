@@ -27,31 +27,45 @@ def box_blur(channel):
             p[1:-1, :-2] + p[1:-1, 1:-1] + p[1:-1, 2:] +
             p[2:, :-2] + p[2:, 1:-1] + p[2:, 2:]) / 9
 
+def gaussian(channel, sigma):
+    # Вес соседнего пикселя уменьшается с расстоянием до центра.
+    radius = int(np.ceil(3 * sigma))
+    x = np.arange(-radius, radius + 1, dtype=np.float32)
+    weights = np.exp(-x ** 2 / (2 * sigma ** 2))
+    weights /= weights.sum()
 
-def box_blur_axis0(a, radius):
-    # Усреднение по окну из (2r+1) строк через накопленные суммы
-    k = 2 * radius + 1
-    p = np.pad(a, ((radius, radius), (0, 0)), mode="edge")
-    c = np.cumsum(p, axis=0, dtype=np.float64)
-    c = np.concatenate([np.zeros((1, a.shape[1])), c])
-    return ((c[k:] - c[:-k]) / k).astype(np.float32)
-
-
-def blur(channel, radius):
-    # Размытие раздельно по строкам и столбцам,
-    if radius == 0:
-        return channel
-    for _ in range(3):
-        channel = box_blur_axis0(channel, radius)
-        channel = box_blur_axis0(channel.T, radius).T
+    # После первого прохода транспонируем массив, чтобы обработать вторую ось.
+    for _ in range(2):
+        rows = channel.shape[0]
+        padded = np.pad(channel, ((radius, radius), (0, 0)), mode="edge")
+        result = np.zeros_like(channel, dtype=np.float32)
+        for i, weight in enumerate(weights):
+            result += weight * padded[i:i + rows]
+        channel = result.T
     return channel
+
+def find_edges(gray):
+    # оператор Собеля
+    p = np.pad(gray, 1, mode="edge")
+    gx = (p[:-2, 2:] + 2 * p[1:-1, 2:] + p[2:, 2:]) - \
+            (p[:-2, :-2] + 2 * p[1:-1, :-2] + p[2:, :-2])
+    gy = (p[2:, :-2] + 2 * p[2:, 1:-1] + p[2:, 2:]) - \
+            (p[:-2, :-2] + 2 * p[:-2, 1:-1] + p[:-2, 2:])
+
+    # Оставляем пик яркости градиента вдоль его основной оси.
+    strength = np.hypot(gx, gy) / 4
+    m = np.pad(strength, 1, mode="edge")
+    peak_x = (strength > m[1:-1, :-2]) & (strength >= m[1:-1, 2:])
+    peak_y = (strength > m[:-2, 1:-1]) & (strength >= m[2:, 1:-1])
+    peaks = np.where(np.abs(gx) >= np.abs(gy), peak_x, peak_y)
+    return peaks * np.clip((strength - 12) / 48, 0, 1)
 
 
 class ImageFilter(ABC):
     # Базовый класс для всех фильтров
 
     @staticmethod
-    def get_filter(name, param=None, softness=None, radius=None, threshold=None):
+    def get_filter(name, param=None, softness=None, *, line_width=1.0, glow_strength=1.0):
         # Создаёт фильтр по его имени
         if name == "gray":
             return GrayScale()
@@ -68,7 +82,7 @@ class ImageFilter(ABC):
         if name == "old_photo":
             return OldPhoto(param)
         if name == "neon":
-            return Neon(param, radius, threshold)
+            return Neon(line_width, glow_strength)
 
         raise ValueError(f"Неизвестный фильтр: {name}")
 
@@ -292,48 +306,28 @@ class Neon(ImageFilter):
     # цвет свечения
     COLOR = np.array([255, 80, 225], dtype=np.float32)
 
-    def __init__(self, param=None, radius=None, threshold=None):
-        if param is None:
-            param = 2.0
-        if radius is None:
-            radius = 4
-        if threshold is None:
-            threshold = 25
-        if not (0 < param <= 10):
-            raise ValueError("Сила свечения должна быть в диапазоне (0, 10]")
-        if radius != int(radius) or not (0 <= radius <= 50):
-            raise ValueError("Радиус должен быть целым числом от 0 до 50")
-        if not (0 <= threshold <= 255):
-            raise ValueError("Порог должен быть в диапазоне [0, 255]")
-        self.glow = param
-        self.radius = int(radius)
-        self.threshold = threshold
+    def __init__(self, line_width: float = 1.0, glow_strength: float = 1.0):
+        self.line_width = float(line_width)
+        self.glow_strength = float(glow_strength)
+        if not np.isfinite(self.line_width) or self.line_width <= 0:
+            raise ValueError("Толщина линии должна быть конечной и больше нуля")
+        if not np.isfinite(self.glow_strength) or self.glow_strength < 0:
+            raise ValueError("Сила свечения должна быть конечной и неотрицательной")
 
     def apply_filter(self, image):
-        img = image.astype(np.float32)
-
-        # яркость
         gray = GrayScale().apply_filter(image).astype(np.float32)
+        edges = find_edges(gaussian(gray, 0.9))
 
-        # оператор Собеля
-        p = np.pad(gray, 1, mode="edge")
-        gx = (p[:-2, 2:] + 2 * p[1:-1, 2:] + p[2:, 2:]) - \
-             (p[:-2, :-2] + 2 * p[1:-1, :-2] + p[2:, :-2])
-        gy = (p[2:, :-2] + 2 * p[2:, 1:-1] + p[2:, 2:]) - \
-             (p[:-2, :-2] + 2 * p[:-2, 1:-1] + p[:-2, 2:])
+        # Основная линия.
+        sigma = np.clip(0.55 * self.line_width, 0.15, max(gray.shape))
+        core = gaussian(edges, sigma)
+        core = np.clip(core * max(1.0, 2.5 * sigma), 0, 1)
 
-        # сила границы в шкале 0..255
-        magnitude = np.sqrt(gx ** 2 + gy ** 2) / 4
-
-        # порог: слабые границы отбрасываем
-        edges = np.clip(magnitude / 255, 0, 1)
-        edges[magnitude <= self.threshold] = 0
-
-        # линия контура + свечение вокруг неё
-        light = 10.0 * edges + self.glow * blur(edges, self.radius)
-        light = np.clip(light, 0, 1)
-
-        # добавляем цвет свечения к изображению
-        result = img + light[:, :, None] * self.COLOR[None, None, :]
-
-        return np.clip(result, 0, 255).astype(np.uint8)
+        # Ореол.
+        halo = gaussian(edges, 2.0) + gaussian(edges, 8.0)
+        light = np.clip(4 * halo.astype(np.float64) * self.glow_strength, 0, 1)
+        background = image[..., :3].astype(np.float32) * 0.65
+        colored = background + light[..., None] * self.COLOR
+        result = image.copy()
+        result[..., :3] = np.clip(colored + 235 * core[..., None], 0, 255).astype(np.uint8)
+        return result
