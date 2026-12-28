@@ -12,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
 
-from models.feature_extractors import FeatureExtractor
+from models.feature_extractors import CnnExtractorBase, FeatureExtractor
 from utils.image_utils import read_image
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ class BagOfWords:
         self.max_descriptors = max_descriptors
         self.weights_path = weights_path
         self.layer_name = layer_name
+        self.feature_signature = None
 
         extractor_kwargs = {}
         if weights_path:
@@ -95,7 +96,10 @@ class BagOfWords:
             descriptors = self.pca.transform(descriptors)
         words = self.kmeans.predict(descriptors)
         hist, _ = np.histogram(words, bins=np.arange(self.n_clusters + 1))
-        hist = np.sqrt(hist.astype(np.float32))
+        hist = hist.astype(np.float32)
+        # В all_conv_pool_l2_v1 SVM обучен на частотах с L2, без квадратного корня.
+        if self.feature_signature is None:
+            hist = np.sqrt(hist)
         norm = np.linalg.norm(hist)
         if norm > 0:
             hist /= norm
@@ -145,11 +149,14 @@ class BagOfWords:
     def predict_batch(self, image_paths: List[str]) -> np.ndarray:
         if not self.is_fitted:
             raise RuntimeError("Модель не обучена. Сначала вызовите fit() или load_model().")
-        per_img_desc = self._extract_all_descriptors(image_paths)
-        X_hist = np.array(
-            [self._descriptors_to_histogram(d) for d in per_img_desc],
-            dtype=np.float32,
-        )
+        if not image_paths:
+            return np.empty(0, dtype=int)
+        # Для MobileNetV2 одна карта занимает около 3,2 МиБ. Храним только гистограммы.
+        X_hist = np.empty((len(image_paths), self.n_clusters), dtype=np.float32)
+        for i, path in enumerate(image_paths):
+            X_hist[i] = self.compute_histogram(read_image(path))
+            if (i + 1) % 200 == 0 or i + 1 == len(image_paths):
+                logger.info("Обработано изображений: %d / %d", i + 1, len(image_paths))
         return self.classifier.predict(X_hist)
 
     def predict(self, image: np.ndarray) -> Tuple[int, str, np.ndarray]:
@@ -172,6 +179,8 @@ class BagOfWords:
             "classifier_name": self.classifier_name,
             "weights_path": self.weights_path,
             "layer_name": self.layer_name,
+            "feature_signature": self.feature_signature,
+            "max_descriptors": self.max_descriptors,
             "pca": self.pca,
             "kmeans": self.kmeans,
             "classifier": self.classifier,
@@ -190,11 +199,24 @@ class BagOfWords:
             extractor_name=payload["extractor_name"],
             n_clusters=payload["n_clusters"],
             classifier_name=payload["classifier_name"],
+            max_descriptors=payload.get("max_descriptors", 200_000),
             weights_path=payload.get("weights_path"),
             layer_name=payload.get("layer_name"),
         )
+        obj.feature_signature = payload.get("feature_signature")
+        if obj.feature_signature is not None:
+            if not isinstance(obj.extractor, CnnExtractorBase):
+                raise ValueError("Многослойные признаки требуют CNN")
+            obj.extractor.use_all_conv_layers(obj.feature_signature)
         obj.pca = payload.get("pca")
         obj.kmeans = payload["kmeans"]
+        dim = obj.extractor.descriptor_dim
+        if obj.pca is not None:
+            if obj.pca.n_features_in_ != dim:
+                raise ValueError("Размерность признаков не совпадает с входом PCA")
+            dim = obj.pca.n_components_
+        if obj.kmeans.n_features_in_ != dim:
+            raise ValueError("Размерность признаков не совпадает с обученным словарём")
         obj.classifier = payload["classifier"]
         obj.class_names = payload["class_names"]
         obj.is_fitted = payload["is_fitted"]

@@ -13,6 +13,36 @@ python main.py --mode predict --model_path saved/effnet_b0_320_logreg_k1500.pkl 
 
 Ожидаемый класс — `01_NizhnyNovgorodKremlin`. С флагом `--show` откроются графики. Для AKAZE закреплена версия OpenCV 4.14.0.94, а для загрузки сохранённого классификатора — scikit-learn 1.9.1.
 
+## Готовые классификаторы MobileNetV2 и ResNet-18
+
+В режиме `predict` достаточно указать файл модели и изображение. Для показа гистограммы и фотографии в окне добавьте `--show`.
+
+```bash
+python main.py --mode predict --model_path models/mobilenet_v2_all_layers.pkl --image_path data/kreml.jpg --vis_save saved/mobilenet.png
+python main.py --mode predict --model_path models/resnet18_all_layers.pkl --image_path data/kreml.jpg --vis_save saved/resnet.png
+```
+
+Для проверки на [датасете](https://cloud.unn.ru/s/MPfwfnbB6HaSXLC) замените `/path/to/Dataset` путём к каталогу, содержащему папку `test`. Для полного теста уберите `--max_per_class 1`.
+
+```bash
+python main.py --mode test --data_dir "/path/to/Dataset" --model_path models/mobilenet_v2_all_layers.pkl --max_per_class 1
+python main.py --mode test --data_dir "/path/to/Dataset" --model_path models/resnet18_all_layers.pkl --max_per_class 1
+```
+
+В `test` и `predict` функция `BagOfWords.load_model` читает из файла `.pkl` название сети и параметры извлечения признаков. Параметры `--extractor` и `--layer` для этих команд не нужны. У двух моделей с суффиксом `_all_layers` сохранена схема `all_conv_pool_l2_v1`. При загрузке проверяются порядок свёрток, размерность, сетка и контрольная сумма весов CNN.
+
+| Модель | Число слоёв Conv2d | Матрица дескрипторов для одного фото |
+|---|---:|---:|
+| MobileNetV2 | 52 | 49 × 17 056 |
+| ResNet-18 | 20 | 49 × 4 800 |
+
+1. Вход размером 224 × 224 проходит через сеть. Хуки получают выходы всех свёрток.
+2. Для каждого слоя `adaptive_avg_pool2d` приводит карту к сетке 7 × 7. В каждой ячейке вектор каналов этого слоя проходит L2-нормализацию.
+3. Векторы одинаковых позиций объединяются по каналам в порядке, сохранённом при обучении. Получается 49 дескрипторов на фото.
+4. K-Means сопоставляет каждый дескриптор одному из 100 визуальных слов. Их частоты проходят L2-нормализацию без извлечения квадратного корня. Сохранённый `StandardScaler` масштабирует гистограмму, а SVM выбирает класс.
+
+Правильность загрузки и точность классификации — разные проверки. На `data/kreml.jpg` обе эти модели ошибаются и воспроизводят ответы исходной версии. Для демонстрации правильного распознавания Кремля используйте EfficientNet-B0 из раздела «Быстрый запуск».
+
 ## Выбор слоя без обучения
 
 ```bash
@@ -78,7 +108,7 @@ main() → cli_argument_parser()
                         └── plot_histogram() / visualize_image_with_histogram()
 ```
 
-### Схема алгоритма Bag of Visual Words (BoW)
+### Схема Bag of Visual Words для обучения с одним слоем или классическими признаками
 ```text
 [Изображения]
       │

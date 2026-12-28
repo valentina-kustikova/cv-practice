@@ -1,3 +1,4 @@
+import hashlib
 import os
 import logging
 from pathlib import Path
@@ -8,6 +9,7 @@ import cv2
 import numpy as np
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torchvision import models, transforms
 
 logger = logging.getLogger(__name__)
@@ -93,6 +95,7 @@ class CnnExtractorBase(FeatureExtractor):
         self.input_size = input_size
         self.model = model.to(self.device).eval()
         self._features: Optional[torch.Tensor] = None
+        self._conv_layers = {}
 
         modules = dict(self.model.named_modules())
         if layer_name not in modules:
@@ -159,6 +162,47 @@ class CnnExtractorBase(FeatureExtractor):
     def get_available_layers(self) -> List[str]:
         return self._layers.copy()
 
+    def use_all_conv_layers(self, signature: dict) -> None:
+        """Восстановить схему признаков обученных моделей all_conv_pool_l2_v1."""
+        if signature.get("version") != "all_conv_pool_l2_v1":
+            raise ValueError("Неизвестный формат многослойных признаков")
+        layers = {name: m for name, m in self.model.named_modules() if isinstance(m, nn.Conv2d)}
+        dim = sum(m.out_channels for m in layers.values())
+        if (list(layers) != signature["layers"] or dim != signature["descriptor_dim"]
+                or tuple(signature["grid_size"]) != (7, 7) or self.input_size != 224):
+            raise ValueError("Слои, порядок каналов или сетка отличаются от использованных при обучении")
+
+        weights_hash = hashlib.sha256()
+        for name, tensor in self.model.state_dict().items():
+            weights_hash.update(name.encode("utf-8"))
+            weights_hash.update(tensor.cpu().numpy().tobytes())
+        if weights_hash.hexdigest() != signature["weights_hash"]:
+            raise ValueError("Веса CNN отличаются от весов, использованных при обучении")
+
+        self._conv_layers = layers
+        self._dim = dim
+        logger.info("Восстановлены признаки %d свёрток, размерность 49 × %d", len(layers), dim)
+
+    def _all_conv_descriptors(self, image: np.ndarray) -> np.ndarray:
+        maps = {}
+        handles = []
+
+        def pool(module, _inputs, output):
+            pooled = F.adaptive_avg_pool2d(output.detach(), (7, 7))
+            maps[module] = F.normalize(pooled, p=2, dim=1)
+
+        try:
+            for layer in self._conv_layers.values():
+                handles.append(layer.register_forward_hook(pool))
+            self._forward(image)
+        finally:
+            for handle in handles:
+                handle.remove()
+
+        # Порядок каналов должен совпадать с порядком при обучении K-Means.
+        combined = torch.cat([maps[layer] for layer in self._conv_layers.values()], dim=1)
+        return combined[0].permute(1, 2, 0).reshape(49, self._dim).cpu().numpy()
+
     @property
     def descriptor_dim(self) -> int:
         return self._dim
@@ -204,6 +248,8 @@ class CnnExtractorBase(FeatureExtractor):
         return outputs
 
     def detect_and_compute(self, image: np.ndarray) -> np.ndarray:
+        if self._conv_layers:
+            return self._all_conv_descriptors(image)
         self._forward(image)
         return self._tensor_to_descriptors(self._features)
 
