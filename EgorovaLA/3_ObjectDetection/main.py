@@ -4,6 +4,7 @@ from pathlib import Path
 
 import cv2
 
+from compare import compare_models, show_comparison
 from detector import YoloDetector, draw_rectangles, read_classnames
 from frames import FrameReader, FrameWriter, IMAGE_TYPES, VIDEO_TYPES, read_image
 from metrics import evaluate_dataset, load_ground_truth
@@ -16,7 +17,8 @@ def cli_argument_parser():
     parser = argparse.ArgumentParser(description="Поиск автомобилей с помощью OpenCV DNN.")
     parser.add_argument("mode", choices=["image", "sequence", "validate"])
     parser.add_argument("--input", type=Path, required=True, help="Изображение, видео или папка кадров")
-    parser.add_argument("--model", choices=["yolov5n", "yolov8n", "yolo11n"], default="yolov8n")
+    parser.add_argument("--model", choices=["yolov5n", "yolov8n", "yolo11n", "all"], default="yolov8n",
+                        help="Для сравнения трёх моделей в режиме image укажите all")
     parser.add_argument("--weights", type=Path, help="Путь к файлу ONNX выбранной модели")
     parser.add_argument("--classes", type=Path, default=ROOT / "coco.names")
     parser.add_argument("--annotations", type=Path, help="Файл разметки для validate")
@@ -35,6 +37,8 @@ def cli_argument_parser():
         parser.error("Для изображения выберите image, для видео или папки — sequence либо validate.")
     if args.mode == "validate" and not args.annotations:
         parser.error("Для validate нужен --annotations.")
+    if args.model == "all" and (args.mode != "image" or args.weights):
+        parser.error("--model all доступен в режиме image со штатными весами без --weights.")
     if args.batch_size < 1:
         parser.error("--batch-size должен быть больше нуля.")
     if not (0 <= args.confidence < 1 and 0 <= args.nms <= 1 and 0 < args.iou <= 1):
@@ -88,6 +92,23 @@ def image_inference_pipeline(model, args):
     return detections
 
 
+def compare_image(args):
+    path = output_path(args)
+    comparison, results = compare_models(
+        read_image(args.input), read_classnames(args.classes), args.confidence, args.nms
+    )
+    for name, detections in results.items():
+        print_detections(name, detections)
+    if path:
+        writer = FrameWriter.create(path)
+        try:
+            writer.write(args.input.name, comparison)
+        finally:
+            writer.release()
+    if args.show:
+        show_comparison(comparison)
+
+
 def video_inference_pipeline(model, args):
     path = output_path(args)
     reader = FrameReader.create(args.input, args.first_id)
@@ -117,6 +138,9 @@ def main():
     args = cli_argument_parser()
     weights = args.weights or ROOT / "models" / (args.model + ".onnx")
     try:
+        if args.model == "all":
+            compare_image(args)
+            return 0
         if not weights.is_file():
             raise FileNotFoundError(f"Файл весов не найден: {weights}")
         model = YoloDetector(args.model, weights, read_classnames(args.classes), args.confidence, args.nms)

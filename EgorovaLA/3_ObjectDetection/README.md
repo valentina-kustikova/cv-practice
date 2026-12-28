@@ -4,7 +4,7 @@
 
 ## Запуск
 
-Команды выполняются из папки с `main.py`. В примерах используются кадры из `example/frames` и соответствующая разметка `example/boxes.txt`.
+Выполняйте команды из `EgorovaLA/3_ObjectDetection`. В репозитории есть три модели в `models/`, пять исходных снимков с разметкой и [видео без рамок](example/traffic.mp4). Для запуска примеров скачивать датасет не нужно.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -18,11 +18,41 @@ python main.py image --model all --input example/frames/000000.jpg --show
 # Обработка папки кадров с сохранением результата
 python main.py sequence --input example/frames --output results/frames
 
-# Расчёт метрик
+# Готовый ролик, результат с рамками и подписями
+python main.py sequence --input example/traffic.mp4 --model yolov8n --output results/detected.mp4
+
+# Проверка видео по разметке кадров 0–124
+python main.py validate --input example/traffic.mp4 --annotations example/traffic.txt
+
+# Проверка пяти фотографий по разметке кадров 0–4
 python main.py validate --input example/frames --annotations example/boxes.txt
 ```
 
 Режимы `sequence` и `validate` принимают также путь к видеофайлу. По умолчанию используется YOLOv8n. Модель выбирается через `--model`, пути к весам и списку классов задаются через `--weights` и `--classes`.
+
+Для одиночного изображения можно выбрать `--model all` и сохранить сравнение через `--output results/comparison`. Та же визуализация доступна по команде `python compare.py example/frames/000000.jpg`. Для видео и оценки выберите одну модель — `yolov5n`, `yolov8n` или `yolo11n`.
+
+## Сборка видео из датасета
+
+Ролик `example/traffic.mp4` собран из первых 125 изображений [исходного датасета](https://cloud.unn.ru/s/bQedkcPmyMcKT63) в порядке номеров от 000000 до 000124. Разрешение 640 × 480, частота 25 кадров/с, длительность 5 секунд. В `example/traffic.txt` сохранены соответствующие строки разметки. Для повторной сборки укажите папку, где находятся `imgs_MOV03478` и `mov03478_bboxes.txt`.
+
+```bash
+python make_video.py --dataset /path/to/car_detection_dataset --count 125 --output results/traffic.mp4
+python main.py validate --input results/traffic.mp4 --annotations results/traffic.txt
+```
+
+Скрипт проверяет непрерывность нумерации и записывает исходные кадры. Команда `sequence` с выходом MP4 рисует рамки детектора, поэтому для валидации используйте исходный ролик. При чтении видео нумерация начинается с нуля. Для фрагмента с другого номера задайте `--first-id`.
+
+## Путь от main до детектора
+
+```text
+main → cli_argument_parser → YoloDetector → cv2.dnn.readNetFromONNX
+  image    → image_inference_pipeline → detect → draw_rectangles
+  sequence → video_inference_pipeline → FrameReader → detect → FrameWriter
+  validate → load_ground_truth + video_inference_pipeline → evaluate_dataset
+```
+
+В `detector.py` конструктор `ModelWrapper` загружает файл ONNX один раз. В `coco.names` определяется индекс класса car. Для каждого кадра `detect` вызывает `set_input`, `inference` и `process_output`. Пачки из `FrameReader` по умолчанию содержат четыре кадра, сеть обрабатывает каждый отдельно.
 
 ## Обработка кадра
 
@@ -34,14 +64,20 @@ python main.py validate --input example/frames --annotations example/boxes.txt
 | YOLOv8n | 640 × 480 | Выход транспонируется. Каждая строка содержит 4 координаты и 80 оценок классов. Уверенность берётся из столбца CAR. |
 | YOLO11n | 640 × 480 | Формат выхода совпадает с YOLOv8n. Используется тот же алгоритм декодирования. |
 
+Форма выхода YOLOv5n равна `(1, 25200, 85)`, у двух других моделей — `(1, 84, 6300)`. Вызов `net.setInput` передаёт вход в сеть, `net.forward()` возвращает тензор предсказаний. В `Image.original_box` учитываются масштаб и добавленные поля.
+
 Рамка сохраняется, если CAR получил наибольшую оценку и уверенность выше 0,25. Координаты центра, ширина и высота переводятся в координаты углов исходного кадра. Подавление немаксимумов (NMS) с порогом 0,45 удаляет дубликаты.
 
 ## Оценка качества
+
+В `metrics.py` функция `iou` делит площадь пересечения рамок на площадь их объединения. Порог NMS применяется к парам предсказаний, порог IoU при оценке — к предсказанию и эталону.
 
 Предсказания сравниваются с разметкой в порядке убывания уверенности. Совпадение засчитывается при IoU ≥ 0,5. Каждая рамка разметки используется один раз. По сумме совпадений (TP), лишних предсказаний (FP) и пропусков (FN) вычисляются две метрики:
 
 - **TPR = TP / (TP + FN)** — доля найденных автомобилей среди размеченных.
 - **FDR = FP / (TP + FP)** — доля ложных срабатываний среди предсказаний.
+
+На пяти снимках из `example/frames` YOLOv8n при стандартных порогах даёт TP = 25, FP = 1, FN = 0. На ролике из 125 кадров получены TP = 552, FP = 29, FN = 0, TPR = 1,0000 и FDR = 0,0499. На другой сборке OpenCV и после перекодирования значения могут отличаться.
 
 Для сравнения взят каждый 48-й кадр, начиная с нулевого. Выборка содержит 72 кадра и 400 размеченных автомобилей.
 
@@ -59,5 +95,6 @@ python main.py validate --input example/frames --annotations example/boxes.txt
 |---|---|
 | `main.py` | `cli_argument_parser` разбирает аргументы. `image_inference_pipeline` обрабатывает изображение, `video_inference_pipeline` — последовательность кадров. |
 | `detector.py` | `Image` готовит входной тензор. `YoloDetector` реализует интерфейс `ModelWrapper` для загрузки сети, прямого прохода и обработки предсказаний. `draw_rectangles` рисует рамки и подписи. |
+| `make_video.py` | Сборка исходного MP4 из последовательности JPEG и выбор соответствующей разметки. |
 | `frames.py` | Наследники `FrameReader` читают кадры из папки или видео небольшими пачками. Наследники `FrameWriter` сохраняют изображения или собирают их в видео. |
 | `metrics.py` | `load_ground_truth` читает разметку, `calculate_frame_stats` считает TP, FP и FN кадра, `evaluate_dataset` суммирует их по набору, `calculate_metrics` вычисляет TPR и FDR. |

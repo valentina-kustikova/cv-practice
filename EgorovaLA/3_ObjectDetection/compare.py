@@ -7,22 +7,18 @@ from detector import YoloDetector, draw_rectangles, read_classnames
 from frames import read_image
 
 
-def main():
-    if len(sys.argv) != 2:
-        print("Пример запуска: python compare.py путь/к/кадру.jpg")
-        return
-
+def compare_models(frame, classes, confidence=0.25, nms=0.45):
     folder = Path(__file__).resolve().parent
-    frame = read_image(sys.argv[1])
-    classes = read_classnames(folder / "coco.names")
 
     # Каждая модель получает один и тот же исходный кадр.
     pictures = []
+    results = {}
     for name in ["yolov5n", "yolov8n", "yolo11n"]:
         weights = folder / "models" / (name + ".onnx")
-        model = YoloDetector(name, weights, classes, confidence=0.25, nms=0.45)
+        model = YoloDetector(name, weights, classes, confidence=confidence, nms=nms)
 
         detections = model.detect(frame)
+        results[name] = detections
         picture = draw_rectangles(frame, detections)
 
         # Добавляем сверху место для названия модели.
@@ -33,7 +29,10 @@ def main():
         pictures.append(picture)
 
     # Соединяем три результата слева направо.
-    comparison = cv2.hconcat(pictures)
+    return cv2.hconcat(pictures), results
+
+
+def show_comparison(comparison):
     height, width = comparison.shape[:2]
     cv2.namedWindow("Comparison", cv2.WINDOW_NORMAL)
     cv2.resizeWindow("Comparison", 1200, round(height * 1200 / width))
@@ -43,4 +42,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 2:
+        raise SystemExit("Пример запуска: python compare.py путь/к/кадру.jpg")
+    classes = read_classnames(Path(__file__).with_name("coco.names"))
+    comparison, _ = compare_models(read_image(sys.argv[1]), classes)
+    show_comparison(comparison)
