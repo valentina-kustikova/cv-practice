@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 /saved/
+/results/
 *.pkl
 *.pth
 !models/effnet_b0_320_logreg_k1500.pkl
