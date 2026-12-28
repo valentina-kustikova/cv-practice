@@ -41,7 +41,7 @@ python -m pip install -r requirements.txt
 ### Классификация одного фото
 
 ```powershell
-python main.py --mode predict --model_path saved/effnet_b0_320_logreg_k1500.pkl --image_path data/kreml.jpg --vis_save saved/efficientnet.png --show
+python main.py --mode predict --model_path models/effnet_b0_320_logreg_k1500.pkl --image_path data/kreml.jpg --vis_save saved/efficientnet.png --show
 python main.py --mode predict --model_path models/mobilenet_v2_all_layers.pkl --image_path data/kreml.jpg --vis_save saved/mobilenet.png --show
 python main.py --mode predict --model_path models/resnet18_all_layers.pkl --image_path data/kreml.jpg --vis_save saved/resnet.png --show
 ```
@@ -65,7 +65,7 @@ python main.py --mode extract --extractor efficientnet_b0 --layer all --image_pa
 
 ```powershell
 $data = "$HOME/Downloads/Dataset/Dataset"
-python main.py --mode test --data_dir "$data" --model_path saved/effnet_b0_320_logreg_k1500.pkl --max_per_class 1
+python main.py --mode test --data_dir "$data" --model_path models/effnet_b0_320_logreg_k1500.pkl --max_per_class 1
 python main.py --mode test --data_dir "$data" --model_path models/mobilenet_v2_all_layers.pkl --max_per_class 1
 python main.py --mode test --data_dir "$data" --model_path models/resnet18_all_layers.pkl --max_per_class 1
 ```
@@ -74,7 +74,7 @@ python main.py --mode test --data_dir "$data" --model_path models/resnet18_all_l
 
 ```powershell
 $data = "$HOME/Downloads/Dataset/Dataset"
-python main.py --mode test --data_dir "$data" --model_path saved/effnet_b0_320_logreg_k1500.pkl --cm_path saved/cm_best.png --results_csv saved/results.csv
+python main.py --mode test --data_dir "$data" --model_path models/effnet_b0_320_logreg_k1500.pkl --cm_path saved/cm_best.png --results_csv saved/results.csv
 ```
 
 ### Короткое обучение и проверка
