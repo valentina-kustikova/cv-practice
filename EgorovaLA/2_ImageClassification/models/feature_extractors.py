@@ -1,5 +1,6 @@
 import os
 import logging
+from pathlib import Path
 from abc import ABC, abstractmethod
 from typing import List, Optional
 
@@ -10,6 +11,7 @@ import torch.nn as nn
 from torchvision import models, transforms
 
 logger = logging.getLogger(__name__)
+MODEL_DIR = Path(__file__).resolve().parent
 
 
 class FeatureExtractor(ABC):
@@ -117,12 +119,26 @@ class CnnExtractorBase(FeatureExtractor):
         logger.info("CNN слой '%s' подключен через хук (dim=%d)", layer_name, self._dim)
 
     def _hook_fn(self, _module, _inputs, output):
-        self._features = output.detach()
+        # Следующий слой может изменить выход на месте (например, ReLU).
+        self._features = output.detach().clone()
 
     def _infer_descriptor_dim(self) -> int:
         dummy = torch.zeros(1, 3, self.input_size, self.input_size, device=self.device)
-        with torch.no_grad():
-            _ = self.model(dummy)
+        # Некоторые зарегистрированные модули обходятся в forward конкретного блока.
+        called = set()
+        def remember(module, _inputs, _output):
+            called.add(module)
+
+        handles = [m.register_forward_hook(remember) for m in self.model.modules()]
+        try:
+            with torch.no_grad():
+                self.model(dummy)
+        finally:
+            for handle in handles:
+                handle.remove()
+        self._layers = [name for name, m in self.model.named_modules() if name and m in called]
+        if self._features is None:
+            raise ValueError(f"Модуль {self.layer_name} не вызывается в forward. Используйте --list_layers.")
         desc = self._tensor_to_descriptors(self._features)
         return int(desc.shape[1])
 
@@ -141,19 +157,54 @@ class CnnExtractorBase(FeatureExtractor):
         return desc / norms
 
     def get_available_layers(self) -> List[str]:
-        return [name for name, _ in self.model.named_modules() if name]
+        return self._layers.copy()
 
     @property
     def descriptor_dim(self) -> int:
         return self._dim
 
-    def detect_and_compute(self, image: np.ndarray) -> np.ndarray:
+    def _forward(self, image: np.ndarray) -> None:
         rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         tensor = self.transform(rgb).unsqueeze(0).to(self.device)
 
+        self._features = None
         with torch.no_grad():
             _ = self.model(tensor)
+        if self._features is None:
+            raise RuntimeError(f"Модуль {self.layer_name} не был вызван.")
 
+    def extract_tensors(self, image: np.ndarray, all_layers: bool = False):
+        """Снимки выходов модулей за один проход по изображению."""
+        if not all_layers:
+            self._forward(image)
+            return {self.layer_name: self._features.cpu().numpy()}
+
+        outputs = {}
+        handles = []
+
+        def capture(name):
+            def hook(_module, _inputs, output):
+                # В ResNet один и тот же ReLU может вызываться несколько раз.
+                key = name
+                index = 1
+                while key in outputs:
+                    index += 1
+                    key = f"{name}#{index}"
+                outputs[key] = output.detach().cpu().numpy().copy()
+            return hook
+
+        try:
+            for name, module in self.model.named_modules():
+                if name:
+                    handles.append(module.register_forward_hook(capture(name)))
+            self._forward(image)
+        finally:
+            for handle in handles:
+                handle.remove()
+        return outputs
+
+    def detect_and_compute(self, image: np.ndarray) -> np.ndarray:
+        self._forward(image)
         return self._tensor_to_descriptors(self._features)
 
 
@@ -172,7 +223,7 @@ class EfficientNetB0Extractor(CnnExtractorBase):
     def __init__(
         self,
         layer_name: Optional[str] = None,
-        weights_path: str = "models/efficientnet_b0.pth",
+        weights_path: str = str(MODEL_DIR / "efficientnet_b0.pth"),
         device: Optional[str] = None,
         **_,
     ):
@@ -188,7 +239,7 @@ class EfficientNetV2SExtractor(CnnExtractorBase):
     def __init__(
         self,
         layer_name: Optional[str] = None,
-        weights_path: str = "models/efficientnet_v2_s.pth",
+        weights_path: str = str(MODEL_DIR / "efficientnet_v2_s.pth"),
         device: Optional[str] = None,
         **_,
     ):
@@ -204,7 +255,7 @@ class ResNet18Extractor(CnnExtractorBase):
     def __init__(
         self,
         layer_name: Optional[str] = None,
-        weights_path: str = "models/resnet18.pth",
+        weights_path: str = str(MODEL_DIR / "resnet18.pth"),
         device: Optional[str] = None,
         **_,
     ):
@@ -220,7 +271,7 @@ class MobileNetV2Extractor(CnnExtractorBase):
     def __init__(
         self,
         layer_name: Optional[str] = None,
-        weights_path: str = "models/mobilenet_v2.pth",
+        weights_path: str = str(MODEL_DIR / "mobilenet_v2.pth"),
         device: Optional[str] = None,
         **_,
     ):

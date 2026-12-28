@@ -122,9 +122,12 @@ class BagOfWords:
         else:
             sample_desc = all_desc
 
+        if len(sample_desc) < self.n_clusters:
+            raise ValueError(f"Для {self.n_clusters} слов мало дескрипторов ({len(sample_desc)}). Уменьшите --n_clusters.")
         if sample_desc.shape[1] > 128:
-            logger.info("Сжатие размерности дескрипторов через PCA: %d -> 128", sample_desc.shape[1])
-            self.pca = PCA(n_components=128, random_state=42)
+            n_components = min(128, len(sample_desc))
+            logger.info("Сжатие через PCA: %d -> %d", sample_desc.shape[1], n_components)
+            self.pca = PCA(n_components=n_components, random_state=42)
             sample_desc = self.pca.fit_transform(sample_desc)
 
         logger.info("Шаг 2/3: Построение словаря визуальных слов (K=%d)...", self.n_clusters)

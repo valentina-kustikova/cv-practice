@@ -4,6 +4,8 @@ import logging
 import os
 import sys
 
+import numpy as np
+
 from models.bow_model import BagOfWords
 from models.feature_extractors import CnnExtractorBase, FeatureExtractor
 from utils.dataset_loader import ArchitectureDataLoader
@@ -30,7 +32,7 @@ def cli_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--mode",
         type=str,
-        choices=["train", "test", "predict"],
+        choices=["train", "test", "predict", "extract"],
         help="Режим запуска приложения",
     )
     parser.add_argument(
@@ -59,8 +61,9 @@ def cli_argument_parser() -> argparse.ArgumentParser:
         "--layer",
         type=str,
         default=None,
-        help="Имя слоя CNN для извлечения признаков (например: features.6, features.8, layer3, layer4)",
+        help="Имя модуля CNN для train или extract, например features.4. Для всех модулей в extract укажите all",
     )
+    parser.add_argument("--tensor_save", help="Сохранить исходные тензоры из extract в файл .npz")
     parser.add_argument("--n_clusters", type=int, default=100, help="Размер словаря визуальных слов (K)")
     parser.add_argument(
         "--classifier",
@@ -80,6 +83,25 @@ def cli_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--show", action="store_true", help="Показать графики в окне matplotlib")
 
     return parser
+
+
+def run_extract(args: argparse.Namespace) -> None:
+    if not args.image_path:
+        raise ValueError("Для extract укажите --image_path")
+    all_layers = args.layer == "all"
+    kwargs = {"weights_path": args.weights_path} if args.weights_path else {}
+    if args.layer and not all_layers:
+        kwargs["layer_name"] = args.layer
+    extractor = FeatureExtractor.create(args.extractor, **kwargs)
+    if not isinstance(extractor, CnnExtractorBase):
+        raise ValueError("Для extract выберите нейросеть")
+    tensors = extractor.extract_tensors(read_image(args.image_path), all_layers)
+    for name, tensor in tensors.items():
+        print(f"{name}: {tensor.shape}")
+    print(f"Получено тензоров: {len(tensors)}")
+    if args.tensor_save:
+        os.makedirs(os.path.dirname(args.tensor_save) or ".", exist_ok=True)
+        np.savez(args.tensor_save, **tensors)
 
 
 def run_train(args: argparse.Namespace) -> None:
@@ -166,6 +188,10 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
+        if args.weights_path and not os.path.isfile(args.weights_path):
+            parser.error(f"Не найден файл весов {args.weights_path}")
+        if args.mode in ("train", "extract") and args.layer and args.extractor in ("sift", "orb", "akaze"):
+            parser.error("Параметр --layer применим только к нейросетям.")
         if args.list_layers:
             kwargs = {"weights_path": args.weights_path} if args.weights_path else {}
             extractor = FeatureExtractor.create(args.extractor, **kwargs)
@@ -178,6 +204,13 @@ def main() -> None:
                 print(f"  {name}")
             return
 
+        if args.mode == "extract":
+            run_extract(args)
+            return
+        if args.layer and args.mode in ("test", "predict"):
+            parser.error("В test и predict слой задан при обучении. Для выбора слоя используйте extract или train.")
+        if args.layer == "all":
+            parser.error("Для всех слоёв используйте --mode extract --layer all")
         if not args.mode or not args.model_path:
             raise ValueError("Необходимо указать --mode и --model_path")
 

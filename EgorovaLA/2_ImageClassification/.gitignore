@@ -1,7 +1,13 @@
 __pycache__/
 *.pyc
-saved/
+saved/*
 *.pkl
 *.pth
+!saved/effnet_b0_320_logreg_k1500.pkl
+!models/efficientnet_b0.pth
+!models/efficientnet_v2_s.pth
+!models/mobilenet_v2.pth
+!models/resnet18.pth
+*.npz
 .venv/
 venv/
