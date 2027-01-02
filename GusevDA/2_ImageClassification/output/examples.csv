@@ -1,0 +1,7 @@
+﻿output_image,method,source_image,true_class,predicted_class,selection
+resnet18_prediction.png,resnet18,data\test\NNSUDataset\01_NizhnyNovgorodKremlin\2025-11-23 13-06-02.JPG.jpg,01_NizhnyNovgorodKremlin,01_NizhnyNovgorodKremlin,same_test_photo_correct_for_all_four_models
+mobilenet_v2_prediction.png,mobilenet_v2,data\test\NNSUDataset\01_NizhnyNovgorodKremlin\2025-11-23 13-06-02.JPG.jpg,01_NizhnyNovgorodKremlin,01_NizhnyNovgorodKremlin,same_test_photo_correct_for_all_four_models
+sift_prediction.png,sift,data\test\NNSUDataset\01_NizhnyNovgorodKremlin\2025-11-23 13-06-02.JPG.jpg,01_NizhnyNovgorodKremlin,01_NizhnyNovgorodKremlin,same_test_photo_correct_for_all_four_models
+orb_prediction.png,orb,data\test\NNSUDataset\01_NizhnyNovgorodKremlin\2025-11-23 13-06-02.JPG.jpg,01_NizhnyNovgorodKremlin,01_NizhnyNovgorodKremlin,same_test_photo_correct_for_all_four_models
+staircase.png,resnet18,data/test/ExtDataset/02_ChkalovStaircase/018a-copy.jpg.jpg,02_ChkalovStaircase,02_ChkalovStaircase,selected_correct_test_prediction
+state_bank.png,resnet18,data/test/ExtDataset/07_StateBank/0Tb3VwSz2PvZV91.jpg.jpg,07_StateBank,07_StateBank,selected_correct_test_prediction

@@ -1,0 +1,2074 @@
+{
+  "resnet18": {
+    "method": "resnet18",
+    "train_images": 1064,
+    "validation_images": 266,
+    "best": {
+      "words": 256,
+      "normalization": "l1",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.9135338345864662
+    },
+    "candidates": [
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.07894736842105263
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.650375939849624
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7293233082706767
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.5864661654135338
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7481203007518797
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.6654135338345865
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.7556390977443609
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.6127819548872181
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7819548872180451
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8308270676691729
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8308270676691729
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.6052631578947368
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.7368421052631579
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.5639097744360902
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7556390977443609
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8045112781954887
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8045112781954887
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.03759398496240601
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.7744360902255639
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8458646616541353
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.6842105263157895
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8533834586466166
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.7744360902255639
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8421052631578947
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8571428571428571
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8571428571428571
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.6917293233082706
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.868421052631579
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8721804511278195
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8721804511278195
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.7781954887218046
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.849624060150376
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.849624060150376
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.6954887218045113
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8609022556390977
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8609022556390977
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8609022556390977
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.03383458646616541
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8421052631578947
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8947368421052632
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.9022556390977443
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.5075187969924813
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8909774436090225
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.9135338345864662
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.9135338345864662
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8872180451127819
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8909774436090225
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8909774436090225
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.424812030075188
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8909774436090225
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8984962406015038
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8984962406015038
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.8345864661654135
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8984962406015038
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.9060150375939849
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.9060150375939849
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.5112781954887218
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8984962406015038
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.9022556390977443
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.9060150375939849
+      }
+    ]
+  },
+  "mobilenet_v2": {
+    "method": "mobilenet_v2",
+    "train_images": 1064,
+    "validation_images": 266,
+    "best": {
+      "words": 128,
+      "normalization": "hellinger",
+      "kernel": "rbf",
+      "C": 1,
+      "validation_accuracy": 0.8383458646616542
+    },
+    "candidates": [
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.041353383458646614
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.5939849624060151
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.6954887218045113
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7105263157894737
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.4473684210526316
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7368421052631579
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.7593984962406015
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.5075187969924813
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.6992481203007519
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.6992481203007519
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.6804511278195489
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.40225563909774437
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7368421052631579
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.7481203007518797
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.7443609022556391
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.5488721804511278
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.6917293233082706
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7255639097744361
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7030075187969925
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.4774436090225564
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.7406015037593985
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.7631578947368421
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.7593984962406015
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.03383458646616541
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.6278195488721805
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7894736842105263
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8007518796992481
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.4924812030075188
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.793233082706767
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8195488721804511
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8195488721804511
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.6278195488721805
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8007518796992481
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8007518796992481
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.42105263157894735
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8345864661654135
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8345864661654135
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.6278195488721805
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.7894736842105263
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.793233082706767
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.793233082706767
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.518796992481203
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8045112781954887
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8195488721804511
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8195488721804511
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.03383458646616541
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.6015037593984962
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7819548872180451
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7669172932330827
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.43609022556390975
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.7969924812030075
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8007518796992481
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.5977443609022557
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.8270676691729323
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.8345864661654135
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.8308270676691729
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3007518796992481
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8345864661654135
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.8383458646616542
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.5526315789473685
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.7857142857142857
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.7969924812030075
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.7857142857142857
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.45112781954887216
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.8082706766917294
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.7894736842105263
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.793233082706767
+      }
+    ]
+  },
+  "sift": {
+    "method": "sift",
+    "train_images": 232,
+    "validation_images": 58,
+    "best": {
+      "words": 128,
+      "normalization": "l1",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.4482758620689655
+    },
+    "candidates": [
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3275862068965517
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.39655172413793105
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.41379310344827586
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.3275862068965517
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.39655172413793105
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.43103448275862066
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.41379310344827586
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.41379310344827586
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.3620689655172414
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3275862068965517
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.39655172413793105
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.41379310344827586
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.3793103448275862
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.3448275862068966
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.41379310344827586
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.4482758620689655
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.4482758620689655
+      }
+    ]
+  },
+  "orb": {
+    "method": "orb",
+    "train_images": 232,
+    "validation_images": 58,
+    "best": {
+      "words": 128,
+      "normalization": "hellinger",
+      "kernel": "rbf",
+      "C": 10,
+      "validation_accuracy": 0.3103448275862069
+    },
+    "candidates": [
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 64,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.1724137931034483
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.1724137931034483
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 64,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 128,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.29310344827586204
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.3103448275862069
+      },
+      {
+        "words": 128,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.3103448275862069
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 128,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.1896551724137931
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.1896551724137931
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.1896551724137931
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.1724137931034483
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 256,
+        "normalization": "l1",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.25862068965517243
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.20689655172413793
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 256,
+        "normalization": "hellinger",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.27586206896551724
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 1,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 10,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "linear",
+        "C": 100,
+        "validation_accuracy": 0.22413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 0.1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 1,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 10,
+        "validation_accuracy": 0.2413793103448276
+      },
+      {
+        "words": 256,
+        "normalization": "l2",
+        "kernel": "rbf",
+        "C": 100,
+        "validation_accuracy": 0.2413793103448276
+      }
+    ]
+  }
+}
